@@ -4,9 +4,9 @@
 
 Lab is a local media studio for people and AI agents. Pick a model in the browser, describe what you want and queue the job. Or give an agent the same tools through the HTTP API. Either way, you can open the result in Lab, see how it was made and use it in the next shot.
 
-![Lab Create with an image-to-video prompt, a generated clip and the original portrait in the inspector](docs/screenshots/create.webp)
+![Lab Create showing a Christmas portrait of a woman in a red sweater holding a ginger kitten](docs/screenshots/create.webp)
 
-[Watch the image-to-video demo](docs/screenshots/image-to-video.mp4) · [Install on Linux](docs/setup.md) · [Read the API guide](backend/internal/api/docs/api.md)
+[Watch the Christmas greeting take shape (20 seconds, sound on)](docs/screenshots/christmas.mp4) · [Install on Linux](docs/setup.md) · [Read the API guide](backend/internal/api/docs/api.md)
 
 ## Why Lab?
 
@@ -17,11 +17,14 @@ If you enjoy building custom graphs, ComfyUI gives you that freedom. If you keep
 - **Compare results and repeat a good take.** Pin a result beside another, inspect the prompts and references, then reuse the settings in a new draft.
 - **Install only what you use.** Workers have separate container environments. Adding a speech model does not change the Python packages in your image worker.
 
-## From a portrait to a moving shot
+## Make a Christmas greeting
 
-Make a portrait with Z-Image Turbo or Qwen Image. In the result inspector, choose **H3 · image to video** and use the portrait as the start image. Describe the movement, then compare the clip with the still. H3 can generate audio with the video. For a different soundtrack, the optional MMAudio worker can make a separate effects track.
+1. **Image:** Use Z-Image Turbo to make a portrait of a woman in a Christmas sweater petting a kitten. Have her look at the camera and keep her full face in view.
+2. **Voice:** In Qwen3-TTS, choose **Voice Design**. Enter “Merry Christmas!” as the spoken text. Describe the delivery separately: warm, with a smile in her voice.
+3. **Motion:** Use the portrait as the start frame in **H3 · image to video**. Ask her to stroke the kitten's cheek as it leans into her hand.
+4. **Lip sync:** We added 0.7 seconds of silence before the greeting in an audio editor. Give MuseTalk the video and the timed recording. It matches her mouth to the speech and replaces the original audio.
 
-![A frame of the pilot dancing next to the original portrait in Lab's comparison view](docs/screenshots/compare.webp)
+![The Christmas video in Lab with its source portrait and motion prompt](docs/screenshots/motion.webp)
 
 ## What can I make?
 
@@ -55,6 +58,7 @@ Lab targets Linux x86-64 with rootless Podman and an NVIDIA GPU. The reference m
 | --- | --- |
 | Images | `zimage` |
 | Images and video | `zimage h3` |
+| Christmas greeting demo | `zimage h3 qwen3tts musetalk` |
 | Image editing, video, speech and sound effects | `qwen h3 qwen3tts mmaudio` |
 
 Follow the [Linux setup and update guide](docs/setup.md), or give it to a setup agent:
