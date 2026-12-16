@@ -1,6 +1,12 @@
-# Base image for ComfyUI workers: ComfyUI at a pinned commit, the worker SDK and the ComfyUI helper.
-# Builds on the local CUDA + torch image (localhost/comfyui:cuda13.0) that v1 also uses.
-FROM localhost/comfyui:cuda13.0
+# Standalone CUDA environment; no pre-existing local ComfyUI image required.
+FROM docker.io/nvidia/cuda:13.0.3-runtime-ubuntu24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install --no-install-recommends -y \
+    ca-certificates git python3.12 python3.12-venv python3-dev build-essential ffmpeg libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/* && python3.12 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
+COPY moss-train/torch-constraints.txt /opt/torch-constraints.txt
+RUN python -m pip install --no-cache-dir -r /opt/torch-constraints.txt --index-url https://download.pytorch.org/whl/cu130
 # ComfyUI v0.46.3 for every ComfyUI worker; pin one worker apart only when it must stay behind.
 ARG COMFYUI_COMMIT=cab5f4e13b83c58482cd514afb22ca925e117638
 USER root
@@ -10,7 +16,8 @@ RUN rm -rf /opt/ComfyUI \
  && cd /opt/ComfyUI \
  && git checkout "${COMFYUI_COMMIT}" \
  && rm -rf .git \
- && python -m pip install -r requirements.txt
+ && python -m pip install --no-cache-dir -c /opt/torch-constraints.txt -r requirements.txt \
+ && python -m pip check
 COPY sdk/labworker /worker/labworker
 COPY comfy/labcomfy /worker/labcomfy
 ENV PYTHONPATH=/worker PYTHONUNBUFFERED=1

@@ -8,7 +8,7 @@ Run a local media studio on one Linux GPU. Lab has a browser UI and an HTTP API.
 
 ## Start here
 
-Read [Linux setup and updates](docs/setup.md). An agent can follow the same guide. The suggested first configuration is Meshwork (CPU, no weights) plus Qwen3-TTS (GPU). Full image generation and some trainers need additional base images. This is not a complete model bundle.
+Read [Linux setup and updates](docs/setup.md). An agent can follow the same guide. The suggested first configuration is Meshwork (CPU, no weights) plus Qwen3-TTS (GPU). Image and training workers build their base images locally. This is not a complete model bundle.
 
 The default address is `http://127.0.0.1:7861`. Create the first admin locally. After login see `/api/docs` and `/api/openapi.json`. For scripts, create an API key in Settings. Keep keys out of source files and logs.
 

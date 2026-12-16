@@ -66,7 +66,7 @@ These optional assets do not disable the default generator when absent. A select
 
 ## Build and deploy
 
-This worker requires the local ComfyUI base. See [setup limits](setup.md#limits).
+The installer builds the ComfyUI base first. See [setup limits](setup.md#limits).
 
 For an existing installation with MOSS already configured, rebuild just its worker on the test host:
 
@@ -75,7 +75,7 @@ cd ~/lab-systems
 deploy/build-worker.sh moss
 ```
 
-MOSS needs native ComfyUI support introduced in `e087d8f6cb7c6cdb11b59dc7c9bf17c79f8d877d`. It runs on the shared ComfyUI base (`workers/comfy/Containerfile`), which is newer. No MOSS plugin or custom nodes mount is required. It uses the same existing `localhost/comfyui:cuda13.0` CUDA/Torch parent image as the other workers.
+MOSS needs native ComfyUI support introduced in `e087d8f6cb7c6cdb11b59dc7c9bf17c79f8d877d`. It runs on the shared ComfyUI base (`workers/comfy/Containerfile`), which is newer. No MOSS plugin or custom nodes mount is required. The installer builds the shared ComfyUI image from a public NVIDIA CUDA base.
 
 ## Generate
 

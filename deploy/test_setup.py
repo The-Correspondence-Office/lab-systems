@@ -34,3 +34,12 @@ class SetupTests(unittest.TestCase):
             env = dict(os.environ, LABD_CONFIG=tmp, XDG_RUNTIME_DIR=tmp, PATH=tmp + ':' + os.environ['PATH'])
             result = subprocess.run([HERE / 'lab-podman', 'check-store'], env=env, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_build_image_and_training_from_a_fresh_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([HERE / 'install.sh', 'configure', '/srv/ssd', 'qwen', 'qwen-train'],
+                                    env=dict(os.environ, HOME=tmp), capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            workers = tomllib.loads((Path(tmp) / '.config/labd/workers.toml').read_text())['worker']
+            self.assertEqual([w['name'] for w in workers], ['qwen', 'qwen-train'])
+            self.assertIn('comfy qwen moss-train qwen-train', result.stdout)

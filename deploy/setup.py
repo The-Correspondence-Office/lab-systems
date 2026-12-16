@@ -31,6 +31,8 @@ def build_order(names):
         folder = ROOT / 'workers' / name
         recipe = folder / ('Containerfile.cpu' if name == 'rigging' else 'Containerfile')
         parent = re.search(r'^FROM localhost/lab-worker-([a-z0-9-]+):', recipe.read_text(), re.M)
+        if name.endswith('-train') and name != 'moss-train':
+            order.append('moss-train')
         if parent:
             order.extend(build_order([parent[1]]))
         order.append(name)
@@ -47,8 +49,6 @@ def configure(mount, names):
     if not names or set(names) - workers.keys():
         raise SystemExit('Choose workers from: ' + ' '.join(workers))
     plan = build_order(names)
-    if 'comfy' in plan or any(n.endswith('-train') and n != 'moss-train' for n in plan):
-        raise SystemExit('These workers need local base images. See docs/setup.md.')
     selected = ''.join('[[worker]]' + workers[n] for n in dict.fromkeys(names))
     if 'fdanyone' in names:
         selected = header + selected

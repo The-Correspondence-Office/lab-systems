@@ -1,12 +1,10 @@
-# Reuse the verified MOSS environment exactly; no dependency re-resolution.
-# Override only with a promoted immutable copy of this same verified runtime.
-# The retention repository keeps this digest when the moss-train image is built again.
-ARG TRAIN_RUNTIME=localhost/lab-training-runtime@sha256:45109e191df4bedce943e6be325fa90e520a87343366fa28fa08d377e96cf798
+# The build helper supplies the locally built MOSS image by digest.
+ARG TRAIN_RUNTIME
 FROM ${TRAIN_RUNTIME}
 ARG TRAIN_RUNTIME
 RUN printf '%s\n' "$TRAIN_RUNTIME" | grep -Eq '@sha256:[0-9a-f]{64}$' \
  && test "$(cat /opt/ai-toolkit/LAB_REVISION)" = 14f8f95090689b585093e5aaf48bc1e2e0a67ea4 \
- && echo '7d0de2d3abe61a85f0349e4e6974b326997d535151979d7e5d087892f49ef911  /opt/ai-toolkit/LAB_REQUIREMENTS.lock' | sha256sum -c - \
+ && python -m pip freeze | diff - /opt/ai-toolkit/LAB_REQUIREMENTS.lock \
  && python -c 'import torch; assert torch.__version__ == "2.13.0+cu130", torch.__version__'
 # Shared lifecycle implementation, not a second copy inside qwen-train.
 COPY moss-train/contract.py moss-train/checkpoints.py moss-train/supervisor.py \

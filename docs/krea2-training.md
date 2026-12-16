@@ -38,7 +38,7 @@ Provisioning stages and fully hashes files before atomic publication. Existing s
 
 ## Runtime and verification
 
-`deploy/build-worker.sh krea-train` derives a separate image from the promoted immutable training runtime digest, with **no package installation or dependency re-resolution**. The build verifies the Toolkit revision, requirements-lock hash and torch `2.13.0+cu130`. `KREA_TRAIN_RUNTIME` may select another digest-pinned promoted copy of that verified environment, never a floating base. MOSS's runtime is not upgraded. See the [worker README](../workers/krea-train/README.md#frozen-container) for exact identities.
+The installer builds the MOSS training image first and passes its digest to the Krea build. The child checks its environment against the lock generated in that build.
 
 Worker port is `18106`; model/snapshot mounts are read-only, persistent run storage read-write. Krea inference also receives the managed `training/loras` mount read-only. Training uses BF16, batch 1, equal rank/alpha, frozen text encoder, cached embeddings/latents, gradient checkpointing and a **linear** timestep policy, without MOSS's block-22 exclusion. The narrow loader preserves native ConvRot weights and strictly converts the original-format Qwen VAE; it does not requantize the model or use a Turbo training assistant.
 

@@ -11,11 +11,11 @@ if [ "$name" = krea-train ] && [ -n "${KREA_TRAIN_RUNTIME:-}" ]; then
   # Krea reuses a promoted frozen runtime, never re-resolves MOSS dependencies.
   build_args+=(--build-arg "TRAIN_RUNTIME=$KREA_TRAIN_RUNTIME")
 elif [[ "$name" == *-train && "$name" != moss-train ]]; then
-  # The SSD copy of the frozen runtime has a new digest after export/import.
-  runtime=localhost/lab-training-runtime@sha256:ec18c550e4f9552694b2adceb71dfda198977339ebdc2bdeba5ca2c42ddbff08
-  if "$root/deploy/lab-podman" image exists "$runtime"; then
-    build_args+=(--build-arg "TRAIN_RUNTIME=$runtime")
-  fi
+  # Use the local MOSS build by digest, not a tag that can change during the build.
+  base=localhost/lab-worker-moss-train
+  digest=$("$root/deploy/lab-podman" image inspect --format '{{.Digest}}' "$base:latest")
+  [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || { echo 'Missing MOSS runtime digest' >&2; exit 1; }
+  build_args+=(--pull=never --build-arg "TRAIN_RUNTIME=$base@$digest")
 elif [ "$name" = moss-train ] && [ -n "${MOSS_TRAIN_BASE:-}" ]; then
   # Promote a separately tested trainer base by digest, without upgrading Comfy.
   build_args+=(--build-arg "TRAIN_BASE=$MOSS_TRAIN_BASE")

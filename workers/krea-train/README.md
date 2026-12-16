@@ -95,21 +95,7 @@ per denoising step; incomplete sets never publish or undo a saved checkpoint.
 ## Frozen container
 
 Build context is `workers/`, Containerfile `krea-train/Containerfile`.
-`TRAIN_RUNTIME` defaults to the verified immutable base:
-
-```text
-localhost/lab-training-runtime@sha256:45109e191df4bedce943e6be325fa90e520a87343366fa28fa08d377e96cf798
-```
-
-Image ID: `5bad9447fbc6eb45e08d7a3806ed921a5d6697504a86b61304065a1a161e4799`.
-This is the retention copy (`localhost/lab-training-runtime:20261024`) of the verified MOSS trainer image. `FROM` names it and not `lab-worker-moss-train`, because a new build of the MOSS trainer removes that digest from its repository.
-An override must also be a digest-pinned promoted copy of this runtime. The build
-checks Toolkit revision, torch `2.13.0+cu130`, and requirements-lock SHA-256
-`7d0de2d3abe61a85f0349e4e6974b326997d535151979d7e5d087892f49ef911`.
-No package installation or dependency resolution occurs. Existing upstream/license
-files and installed environment are inherited. Local Podman digest resolution
-and the image build have been verified; see the
-[live acceptance evidence](../../docs/krea2-training.md#verified-on-the-test-host-rtx-4090).
+`deploy/build-worker.sh krea-train` uses the local MOSS trainer image by digest. Build `moss-train` first. The installer does this automatically. The child checks the Toolkit revision, Torch version and installed packages against the parent image's lock file. It installs no packages. A fresh parent build can resolve different dependencies.
 
 ## Tests and verification
 

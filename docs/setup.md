@@ -92,6 +92,8 @@ Do not remove the store or unrelated containers.
 
 ## Limits
 
-The automatic path excludes workers that need a prebuilt `localhost/comfyui:cuda13.0` or a frozen `localhost/lab-training-runtime` image. These files are not in the archive. Inspect `workers/<name>/Containerfile` and the worker README before enabling any extra worker. Some need custom nodes, gated assets or separate licenses. Do not assume every entry is installable from public downloads. The CPU rigging image is the default.
+For image generation, add `qwen` to the configure command. The installer builds ComfyUI from a public CUDA image. For `qwen-train`, `krea-train`, `flux3-train` and `zimage-train`, it builds the MOSS training image first, then uses its local digest. This keeps all trainers on one environment per build. A new build can resolve different Python dependencies. No model weights are bundled. These build paths still need a fresh Linux GPU test.
+
+Inspect `workers/<name>/Containerfile` and the worker README before enabling any extra worker. Some need custom nodes, gated assets or separate licenses. Do not assume every entry is installable from public downloads. The CPU rigging image is the default.
 
 Older installations can refer to configuration files inside their checkout. Do not replace those files with the new templates. Keep the installed paths and copy the live Podman configuration outside the checkout before migrating. This installer does not migrate legacy deployments.
