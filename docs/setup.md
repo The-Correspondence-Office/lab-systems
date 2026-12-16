@@ -27,7 +27,7 @@ Use a local filesystem suitable for rootless overlay storage. Choose an absolute
 deploy/install.sh configure "$SSD" zimage h3
 ```
 
-Use `zimage` alone for images. Use `meshwork` alone for a CPU-only installation test. Configure writes `~/.config/labd/` and prints the image build order. Review `workers.toml`, `storage.conf` and `labd.service` there. It does not touch the disk mount or start services. The catalogue in `deploy/workers.toml` uses `/srv/ssd` as an example. Paths in individual worker notes also use this example.
+For the Christmas walkthrough, use `deploy/install.sh configure "$SSD" zimage h3 qwen3tts` instead. Use `zimage` alone for images. Use `meshwork` alone for a CPU-only installation test. Configure writes `~/.config/labd/` and prints the image build order. Review `workers.toml`, `storage.conf` and `labd.service` there. It does not touch the disk mount or start services. The catalogue in `deploy/workers.toml` uses `/srv/ssd` as an example. Paths in individual worker notes also use this example.
 
 Use `deploy/lab-podman` for all Lab image commands. It uses a separate store and refuses to run without the disk mounted. Never initialize Lab with the ordinary Podman store. For GPU workers the installer runs this CDI check before building. It can pull a public Ubuntu image. To run the same check separately:
 
@@ -56,6 +56,8 @@ vae/minimax_h3_video_vae_int8_convrot.safetensors
 vae/minimax_h3_audio_vae_fp32.safetensors
 loras/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors
 ```
+
+The Christmas demo uses H3 Ref2VA. Add `diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors` and `loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors` for the default task check. For the demo's INT8 settings, also add `diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors` and `vae/minimax_h3_video_vae_fp16.safetensors`.
 
 If you also selected `qwen3tts`, review the model terms first. Then install `uv` for `uvx` and fetch the three 1.7B checkpoints. This step can use substantial disk space.
 
