@@ -1,0 +1,17 @@
+FROM localhost/lab-worker-speech:latest
+RUN uv pip install --system --no-cache torch==2.8.0 torchvision==0.23.0 \
+    diffusers==0.37.1 transformers==4.57.6 accelerate==1.13.0 huggingface_hub==0.36.2 \
+    sentencepiece==0.2.1 ftfy==6.3.1 av==18.0.0 numpy==2.2.6 \
+    onnxruntime==1.23.2 opencv-python-headless==4.12.0.88 matplotlib==3.10.8
+# Only Wan's pose utilities. The CLI also imports SAM and Flux for other modes.
+ARG WAN=https://raw.githubusercontent.com/Wan-Video/Wan2.2/1ea34ff48f87168174e12956e200b1d908b1c5ff
+RUN cd /worker && curl -fsSL --retry 3 "$WAN/LICENSE.txt" -o LICENSE-Wan.txt && \
+    for f in pose2d pose2d_utils human_visualization retarget_pose utils; do \
+      curl -fsSL --retry 3 "$WAN/wan/modules/animate/preprocess/$f.py" -o "$f.py" || exit 1; \
+    done
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 MPLCONFIGDIR=/tmp/matplotlib OMP_NUM_THREADS=4
+COPY sdk/labworker /worker/labworker
+COPY wananimate/worker.py /worker/
+RUN python -c 'import av, pose2d, human_visualization, retarget_pose; from diffusers import WanAnimatePipeline; av.Codec("libx264", "w")'
+ENTRYPOINT ["python", "/worker/worker.py"]
+CMD ["serve"]

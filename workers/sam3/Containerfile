@@ -1,0 +1,6 @@
+# The shared ComfyUI pin has native SAM 3 / 3.1 nodes (comfy_extras/nodes_sam3.py).
+# Model weights come from host mounts (workers/sam3/README.md); no custom nodes are required.
+FROM localhost/lab-worker-comfy:latest
+COPY sam3/sam3_workflow.py sam3/sam3_worker.py /worker/
+ENTRYPOINT ["python", "/worker/sam3_worker.py"]
+CMD ["serve"]

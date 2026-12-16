@@ -1,0 +1,42 @@
+# Independent headless image; never inherits a Comfy worker or its torch environment.
+# Override TRAIN_BASE with a registry digest when promoting a tested build.
+ARG TRAIN_BASE=docker.io/nvidia/cuda:13.0.3-runtime-ubuntu24.04
+FROM ${TRAIN_BASE}
+ARG AI_TOOLKIT_COMMIT=14f8f95090689b585093e5aaf48bc1e2e0a67ea4
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install --no-install-recommends -y \
+    ca-certificates git python3.12 python3.12-venv python3-dev build-essential ffmpeg libgl1 libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/* \
+ && python3.12 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
+WORKDIR /opt
+RUN git clone https://github.com/ostris/ai-toolkit.git ai-toolkit \
+ && cd ai-toolkit && git checkout "$AI_TOOLKIT_COMMIT" \
+ && test "$(git rev-parse HEAD)" = "$AI_TOOLKIT_COMMIT" \
+ && git rev-parse HEAD > LAB_REVISION \
+ && rm -rf .git
+# Pins mirror the pinned upstream manager/spec.py; constraints forbid silently
+# replacing CUDA torch during dependency resolution. Keep upstream's MIT LICENSE.
+COPY moss-train/torch-constraints.txt /opt/torch-constraints.txt
+RUN python -m pip install --no-cache-dir --upgrade 'pip==25.1.1' 'setuptools>=77.0.3' \
+ && python -m pip install --no-cache-dir torch==2.13.0 torchvision==0.28.0 torchaudio==2.11.0 \
+      --index-url https://download.pytorch.org/whl/cu130 \
+ && python -m pip install --no-cache-dir -c /opt/torch-constraints.txt \
+      -f https://download.pytorch.org/whl/cu130/torch/ \
+      -f https://download.pytorch.org/whl/cu130/torchvision/ \
+      -f https://download.pytorch.org/whl/cu130/torchaudio/ \
+      -r /opt/ai-toolkit/requirements.txt flash-linear-attention==0.5.2 \
+ && python -m pip check \
+ && python -m pip freeze > /opt/ai-toolkit/LAB_REQUIREMENTS.lock
+COPY sdk/labworker /worker/labworker
+COPY moss-train/contract.py moss-train/checkpoints.py moss-train/supervisor.py \
+     moss-train/previews.py moss-train/sampling.py \
+     moss-train/trainer.py moss-train/moss_train_worker.py /worker/
+ENV PYTHONPATH=/worker PYTHONUNBUFFERED=1 AI_TOOLKIT_ROOT=/opt/ai-toolkit \
+    MODELS_DIR=/models TRAINING_ROOT=/lab/training \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 WANDB_MODE=disabled NO_ALBUMENTATIONS_UPDATE=1
+WORKDIR /worker
+RUN python moss_train_worker.py manifest > /opt/moss-train-manifest.json
+ENTRYPOINT ["python", "/worker/moss_train_worker.py"]
+CMD ["serve"]

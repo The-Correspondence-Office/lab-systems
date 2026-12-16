@@ -1,0 +1,9 @@
+FROM localhost/lab-worker-speech:latest
+RUN uv pip install --system --no-cache torch==2.8.0 av==18.0.0 numpy==1.26.4 opencv-python-headless==4.11.0.86 \
+    diffusers==0.30.2 transformers==4.44.2 huggingface-hub==0.30.2 safetensors==0.5.3 pillow==11.3.0
+ENV OMP_NUM_THREADS=4 TRANSFORMERS_OFFLINE=1 HF_HUB_OFFLINE=1
+RUN python -c 'import av, cv2; from transformers import WhisperModel, WhisperFeatureExtractor; from diffusers import AutoencoderKL, UNet2DConditionModel; av.Codec("libx264", "w")'
+COPY sdk/labworker /worker/labworker
+COPY musetalk/sync.py musetalk/test_sync.py /worker/
+ENTRYPOINT ["python", "/worker/sync.py"]
+CMD ["serve"]

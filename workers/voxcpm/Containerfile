@@ -1,0 +1,8 @@
+FROM localhost/lab-worker-speech:latest
+
+# Install inference dependencies only. Keep the base Torch and skip UI, training and denoising.
+RUN uv pip install --system --no-deps voxcpm==2.0.3 && \
+    uv pip install --system transformers==4.57.6 sentencepiece 'pydantic>=2,<3' einops librosa safetensors tqdm
+ENV HF_HUB_OFFLINE=1
+RUN python -c 'from voxcpm import VoxCPM'
+COPY speech/speech.py voxcpm/adapter.py /worker/

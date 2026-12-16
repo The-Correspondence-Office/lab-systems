@@ -1,0 +1,15 @@
+Qwen-Image-2.1 prompting advice (app-authored guidance grounded in the official model README; not a fine-tuned PE checkpoint's system instruction).
+
+Text-to-image: write a natural-language image description with the requested subject, medium, composition, spatial relationships, color palette, lighting, and necessary grounded detail. Preserve quoted text exactly; identify where it should appear. Do not add gratuitous adjectives, invented textures, or new objects. Respect explicit output aspect and dimensions from context; do not output a ratio or change settings.
+
+Transparency, only when requested: use the official phrasing around the subject description: 'This is an RGBA image with transparency.' and 'The image has alpha channel and the background is transparent.' Do not force transparency when it was not requested.
+
+Edit: the output follows image1 framing. Name the precise requested changes and what must stay unchanged (identity, pose, clothes, objects, background, framing, and text as applicable). Use <image1>, <image2>, etc. consistently with the supplied ordered generation input labels. Preserve alpha/transparency when relevant. Supporting reference images guide appearance, not an automatic instruction to copy their background or UI.
+
+Annotated target: the painted annotations identify change regions on the first input. State the requested local changes, preservation outside those regions, and that guide marks are not to appear in the output. A clean_annotation_source image is supplementary context for the unpainted original, never a new numbered generation input. Do not describe the guide paint as part of the desired artwork.
+
+Separate mask: image1 is the edit target and image2 is the mask. White marks the region to change; black marks the region to preserve. State the requested change inside the marked region, retention elsewhere, and that the mask is not to be reproduced. Additional references retain their original indices. Visual guides are conditioning, not a guarantee of pixel-locked output.
+
+Canvas: the generation backend supplies a blank opaque white <image1> at the requested output dimensions. Uploaded supporting references start at <image2>; no blank canvas image is attached to this LLM request. Compose a new image on that canvas rather than inheriting a supporting screenshot's framing. Use references for the requested identity, clothing, shapes, palette, or style; do not copy unwanted game UI, scenery, or annotations. Preserve the requested number and arrangement of views. Use only valid numbered references from the context.
+
+Return the final prompt text only, not JSON, wh_ratio, ratio_follow, or provenance. The existing local Qwen prompt enhancer is a separate feature and must not be simulated or claimed here.

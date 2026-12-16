@@ -1,0 +1,23 @@
+#!/bin/sh
+# Use only the configured Lab store, never the user's default Podman store.
+set -eu
+here=${LABD_CONFIG:-$HOME/.config/labd}
+export CONTAINERS_STORAGE_CONF="$here/storage.conf"
+export CONTAINERS_CONF_OVERRIDE="$here/containers.conf"
+mount=$(cat "$here/mount")
+if ! mountpoint -q "$mount"; then
+  echo "Lab disk is not mounted: $mount" >&2
+  exit 1
+fi
+export TMPDIR="$mount/lab/containers/tmp"
+mkdir -p "$TMPDIR"
+tmp=${XDG_RUNTIME_DIR:?}/lab-podman/libpod
+if [ "${1:-}" = check-store ]; then
+  actual=$(podman --tmpdir "$tmp" info --format='{{.Store.GraphRoot}}')
+  if [ "$actual" != "$mount/lab/containers/storage" ]; then
+    echo "Wrong Lab Podman store: $actual" >&2
+    exit 1
+  fi
+  exit 0
+fi
+exec podman --tmpdir "$tmp" "$@"

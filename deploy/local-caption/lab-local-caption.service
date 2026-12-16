@@ -1,0 +1,19 @@
+[Unit]
+Description=Lab local Qwen3-VL captions (CPU)
+
+[Service]
+ExecStart=%h/.config/labd/lab-podman run --rm --replace --name lab-local-caption \
+    --pull=never -p 127.0.0.1:18139:18139 \
+    -v /srv/ssd/lab/local-caption:/models:ro \
+    ghcr.io/ggml-org/llama.cpp:server \
+    -m /models/Qwen3VL-2B-Instruct-Q4_K_M.gguf \
+    --mmproj /models/mmproj-Qwen3VL-2B-Instruct-F16.gguf \
+    --alias qwen3-vl --host 0.0.0.0 --port 18139 --parallel 1 \
+    --n-gpu-layers 0 --no-mmproj-offload --threads 4 --ctx-size 16384 \
+    --offline --no-webui
+ExecStop=%h/.config/labd/lab-podman stop lab-local-caption
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

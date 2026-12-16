@@ -1,0 +1,24 @@
+[Unit]
+Description=Lab v2 backend (queue, gallery, worker control)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=CONTAINERS_STORAGE_CONF=%h/.config/labd/storage.conf
+Environment=CONTAINERS_CONF_OVERRIDE=%h/.config/labd/containers.conf
+Environment=TMPDIR=/srv/ssd/lab/containers/tmp
+Environment=LABD_LISTEN=127.0.0.1:7861
+Environment=LABD_DATA=/srv/ssd/lab
+Environment=LABD_WORKERS=%h/.config/labd/workers.toml
+ExecStartPre=%h/.config/labd/lab-podman check-store
+ExecStartPre=/usr/bin/test -f %t/lab-podman/libpod/alive
+ExecStart=%h/.local/bin/labd
+Restart=on-failure
+RestartSec=3
+# Worker containers keep running on a restart; the next labd adopts or stops them.
+KillMode=process
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

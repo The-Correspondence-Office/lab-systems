@@ -1,0 +1,2 @@
+FROM localhost/lab-worker-vibevoice:latest
+ENV VIBEVOICE_7B=1

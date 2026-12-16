@@ -1,0 +1,17 @@
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gcc libc6-dev libgomp1 libsndfile1 && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/ace
+ARG ACE_REV=db0a2161d3913e65173d2fd4a6172a70f848e17d
+RUN curl -fsSL "https://codeload.github.com/ACE-Music/ACE-Music-V1-Flash/tar.gz/$ACE_REV" -o /tmp/ace.tar.gz && \
+    tar xzf /tmp/ace.tar.gz --strip-components=1 && rm /tmp/ace.tar.gz && \
+    uv sync --frozen --no-cache --extra pytorch --extra vllm
+# SheetSage2 needs a separate Python and PyTorch version.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+ARG SHEET_REV=fc5537d158e6045d5f45b3410c831fce638ca4c1
+RUN curl -fsSL "https://huggingface.co/m-a-p/SheetSage2/resolve/$SHEET_REV/requirements.txt" -o /tmp/sheet.txt && \
+    uv venv --python 3.11 /opt/sheet && uv pip install --no-cache --python /opt/sheet/bin/python -r /tmp/sheet.txt
+ENV PATH=/opt/ace/.venv/bin:$PATH PYTHONPATH=/worker HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1
+COPY sdk/labworker /worker/labworker
+COPY ace/ace_worker.py /worker/
+ENTRYPOINT ["python", "/worker/ace_worker.py"]
+CMD ["serve"]

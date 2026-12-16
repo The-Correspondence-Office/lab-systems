@@ -1,0 +1,8 @@
+5030888 insightface/models/buffalo_l/2d106det.onnx
+16923827 insightface/models/buffalo_l/det_10g.onnx
+3387959 liveportrait/base_models/appearance_feature_extractor.pth
+112545506 liveportrait/base_models/motion_extractor.pth
+221813590 liveportrait/base_models/spade_generator.pth
+182180086 liveportrait/base_models/warping_module.pth
+114666491 liveportrait/landmark.onnx
+2393098 liveportrait/retargeting_models/stitching_retargeting_module.pth

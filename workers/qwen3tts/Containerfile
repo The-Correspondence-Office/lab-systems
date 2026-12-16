@@ -1,0 +1,11 @@
+FROM localhost/lab-worker-speech:latest
+
+RUN apt-get update && apt-get install -y --no-install-recommends sox && rm -rf /var/lib/apt/lists/*
+RUN uv pip install --system --no-cache --no-deps qwen-tts==0.1.1 && \
+    uv pip install --system --no-cache torch==2.8.0 transformers==4.57.3 accelerate==1.12.0 librosa==0.11.0 sox onnxruntime einops
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+RUN python -c 'from qwen_tts import Qwen3TTSModel'
+COPY sdk/labworker /worker/labworker
+COPY speech/speech.py qwen3tts/qwen3tts.py /worker/
+ENTRYPOINT ["python", "/worker/qwen3tts.py"]
+CMD ["serve"]

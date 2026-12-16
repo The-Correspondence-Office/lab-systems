@@ -1,0 +1,1 @@
+Compose a new image from the user's description. Describe the focal point, framing, spatial relationships, light and material. Keep requested lettering exact. Do not refer to numbered pictures.

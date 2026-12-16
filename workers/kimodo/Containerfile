@@ -1,0 +1,15 @@
+FROM localhost/lab-worker-speech:latest
+RUN apt-get update && apt-get install -y --no-install-recommends cmake libeigen3-dev pybind11-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/kimodo
+RUN git init -q && git fetch --depth=1 https://github.com/nv-tlabs/kimodo.git e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954 && \
+    git checkout -q FETCH_HEAD && rm -rf .git && \
+    uv pip install --system --no-cache . torch==2.8.0 numpy==1.26.4 scipy==1.15.3 peft==0.18.1 \
+        accelerate==1.13.0 huggingface-hub==1.6.0 gradio==6.9.0
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME=/tmp/hf GRADIO_ANALYTICS_ENABLED=False \
+    CHECKPOINT_DIR=/models TEXT_ENCODERS_DIR=/models TEXT_ENCODER_MODE=local OMP_NUM_THREADS=6
+WORKDIR /worker
+COPY sdk/labworker /worker/labworker
+COPY kimodo/worker.py kimodo/motion.py kimodo/test_worker.py /worker/
+RUN python -c 'from motion_correction import motion_postprocess' && python -m unittest -v test_worker
+ENTRYPOINT ["python", "/worker/worker.py"]
+CMD ["serve"]

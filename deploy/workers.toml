@@ -1,0 +1,274 @@
+required_files."gvhmr.capture" = "/srv/ssd/lab/fdanyone/body_models/smplx/SMPLX_NEUTRAL.npz"
+required_files."fdanyone.views" = "/srv/ssd/lab/fdanyone/body_models/smplx/SMPLX_NEUTRAL.npz"
+# Worker catalogue. Configure a subset with deploy/install.sh.
+# The mock worker is for development: deploy/workers.dev.toml.
+
+[[worker]]
+name = "qwen"
+image = "localhost/lab-worker-qwen:latest"
+port = 18101
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/training/loras:/opt/ComfyUI/models/loras/lab:ro",
+  "/srv/ssd/lab/custom_nodes:/opt/ComfyUI/custom_nodes:ro",
+]
+
+[[worker]]
+name = "h3"
+image = "localhost/lab-worker-h3:latest"
+port = 18102
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/custom_nodes:/opt/ComfyUI/custom_nodes:ro",
+]
+
+[[worker]]
+name = "krea"
+image = "localhost/lab-worker-krea:latest"
+port = 18103
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/training/loras:/opt/ComfyUI/models/loras/lab:ro",
+]
+
+[[worker]]
+name = "moss"
+image = "localhost/lab-worker-moss:latest"
+port = 18104
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/training/loras:/opt/ComfyUI/models/loras/lab:ro",
+]
+
+# No Comfy dependency: pinned AI Toolkit, explicit local model assets, persistent runs.
+[[worker]]
+name = "moss-train"
+image = "localhost/lab-worker-moss-train:latest"
+port = 18105
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/models:ro",
+  "/srv/ssd/lab/training:/lab/training:rw",
+  "/srv/ssd/lab/training/snapshots:/lab/training/snapshots:ro",
+]
+
+# Official Krea 2 RAW training; same frozen runtime, independent model/lifecycle worker.
+[[worker]]
+name = "krea-train"
+image = "localhost/lab-worker-krea-train:latest"
+port = 18106
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/models:ro",
+  "/srv/ssd/lab/training:/lab/training:rw",
+  "/srv/ssd/lab/training/snapshots:/lab/training/snapshots:ro",
+]
+
+# Qwen-Image 2.1 base training (workers/qwen-train/README.md).
+[[worker]]
+name = "qwen-train"
+image = "localhost/lab-worker-qwen-train:latest"
+port = 18111
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/models:ro",
+  "/srv/ssd/lab/training:/lab/training:rw",
+  "/srv/ssd/lab/training/snapshots:/lab/training/snapshots:ro",
+]
+
+# Z-Image Turbo training through the de-distill adapter (workers/zimage-train/README.md).
+[[worker]]
+name = "zimage-train"
+image = "localhost/lab-worker-zimage-train:latest"
+port = 18112
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/models:ro",
+  "/srv/ssd/lab/training:/lab/training:rw",
+  "/srv/ssd/lab/training/snapshots:/lab/training/snapshots:ro",
+]
+
+# FLUX.3 Klein base training; LoRAs apply to the distilled model (workers/flux3-train/README.md).
+[[worker]]
+name = "flux3-train"
+image = "localhost/lab-worker-flux3-train:latest"
+port = 18113
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/models:ro",
+  "/srv/ssd/lab/training:/lab/training:rw",
+  "/srv/ssd/lab/training/snapshots:/lab/training/snapshots:ro",
+]
+
+[[worker]]
+name = "zimage"
+image = "localhost/lab-worker-zimage:latest"
+port = 18107
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/training/loras:/opt/ComfyUI/models/loras/lab:ro",
+]
+
+# Needs the gated FLUX weights in the models folder (workers/flux3/README.md).
+[[worker]]
+name = "flux3"
+image = "localhost/lab-worker-flux3:latest"
+port = 18108
+gpu = true
+mounts = [
+  "/srv/ssd/lab/models:/opt/ComfyUI/models:ro",
+  "/srv/ssd/lab/training/loras:/opt/ComfyUI/models/loras/lab:ro",
+]
+
+# Shares the Qwen3-VL 32B text encoder with the H3 video worker (workers/h3image/README.md).
+[[worker]]
+name = "h3image"
+image = "localhost/lab-worker-h3image:latest"
+port = 18109
+gpu = true
+mounts = ["/srv/ssd/lab/models:/opt/ComfyUI/models:ro"]
+
+# Needs the SAM 3.1 checkpoint in the models folder (workers/sam3/README.md).
+[[worker]]
+name = "sam3"
+image = "localhost/lab-worker-sam3:latest"
+port = 18110
+gpu = true
+mounts = ["/srv/ssd/lab/models:/opt/ComfyUI/models:ro"]
+
+# ACE Music v1 Flash (workers/ace/README.md).
+[[worker]]
+name = "ace"
+image = "localhost/lab-worker-ace:latest"
+port = 18114
+gpu = true
+mounts = ["/srv/ssd/lab/ace:/models:ro"]
+
+[[worker]]
+name = "voxcpm"
+image = "localhost/lab-worker-voxcpm:latest"
+port = 18115
+gpu = true
+mounts = ["/srv/ssd/lab/speech/voxcpm:/models:ro"]
+
+[[worker]]
+name = "irodori"
+image = "localhost/lab-worker-irodori:latest"
+port = 18116
+gpu = true
+mounts = ["/srv/ssd/lab/speech/irodori:/models:ro"]
+
+[[worker]]
+name = "omnivoice"
+image = "localhost/lab-worker-omnivoice:latest"
+port = 18117
+gpu = true
+mounts = ["/srv/ssd/lab/speech/omnivoice:/models:ro"]
+
+[[worker]]
+name = "vibevoice"
+image = "localhost/lab-worker-vibevoice:latest"
+port = 18118
+gpu = true
+mounts = ["/srv/ssd/lab/speech/vibevoice:/models:ro"]
+
+[[worker]]
+name = "vibevoice7b"
+image = "localhost/lab-worker-vibevoice7b:latest"
+port = 18119
+gpu = true
+mounts = ["/srv/ssd/lab/speech/vibevoice7b:/models:ro"]
+
+[[worker]]
+name = "hunyuan3d"
+image = "localhost/lab-worker-hunyuan3d:latest"
+port = 18120
+gpu = true
+mounts = ["/srv/ssd/lab/hunyuan3d:/models:ro"]
+
+[[worker]]
+name = "worldmirror"
+image = "localhost/lab-worker-worldmirror:latest"
+port = 18121
+gpu = true
+mounts = ["/srv/ssd/lab/worldmirror:/models:ro"]
+
+[[worker]]
+name = "fdanyone"
+image = "localhost/lab-worker-fdanyone:latest"
+port = 18122
+gpu = true
+mounts = ["/srv/ssd/lab/fdanyone:/models:ro"]
+
+[[worker]]
+name = "qwen3tts"
+image = "localhost/lab-worker-qwen3tts:latest"
+port = 18123
+gpu = true
+mounts = ["/srv/ssd/lab/qwen3tts:/models:ro"]
+
+[[worker]]
+name = "rife"
+image = "localhost/lab-worker-rife:latest"
+port = 18124
+gpu = true
+mounts = ["/srv/ssd/lab/rife:/models:ro"]
+
+[[worker]]
+name = "demucs"
+image = "localhost/lab-worker-demucs:latest"
+port = 18125
+gpu = true
+mounts = ["/srv/ssd/lab/demucs:/models:ro"]
+
+[[worker]]
+name = "meshwork"
+image = "localhost/lab-worker-meshwork:latest"
+port = 18126
+gpu = false
+
+[[worker]]
+name = "mmaudio"
+image = "localhost/lab-worker-mmaudio:latest"
+port = 18127
+gpu = true
+mounts = ["/srv/ssd/lab/mmaudio:/models:ro"]
+
+[[worker]]
+name = "flashvsr"
+image = "localhost/lab-worker-flashvsr:latest"
+port = 18128
+gpu = true
+mounts = ["/srv/ssd/lab/flashvsr:/models:ro"]
+
+[[worker]]
+name = "kimodo"
+image = "localhost/lab-worker-kimodo:latest"
+port = 18129
+gpu = true
+mounts = ["/srv/ssd/lab/kimodo:/models:ro"]
+
+[[worker]]
+name = "rigging"
+image = "localhost/lab-worker-rigging:latest"
+port = 18135
+gpu = false
+
+[[worker]]
+name = "liveportrait"
+image = "localhost/lab-worker-liveportrait:latest"
+port = 18131
+gpu = true
+mounts = ["/srv/ssd/lab/liveportrait:/models:ro"]
+
+[[worker]]
+name = "musetalk"
+image = "localhost/lab-worker-musetalk:latest"
+port = 18132
+gpu = true
+mounts = ["/srv/ssd/lab/musetalk:/models:ro"]

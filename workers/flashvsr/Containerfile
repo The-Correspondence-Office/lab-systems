@@ -1,0 +1,16 @@
+FROM docker.io/library/python:3.10-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git ffmpeg build-essential && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/FlashVSR_Plus
+RUN git init -q && git sparse-checkout set inference flashvsr_plus model_io models operators/flashvsr_attn prompt_tensor && \
+    git fetch --depth=1 --filter=blob:none https://github.com/OpenImagingLab/FlashVSR_Plus.git b515ffc6dba57fdc9ad84c66cadd87d05f27590a && \
+    git checkout -q FETCH_HEAD && rm -rf .git && ln -s /models ckpts && test -s prompt_tensor/posi_prompt.pth
+# PyPI torch 2.6 uses CUDA 12.4 and the old C++ ABI. Use the matching Linux wheel.
+RUN pip install --no-cache-dir torch==2.6.0 -r requirements.txt && \
+    pip install --no-cache-dir --no-deps ./operators/flashvsr_attn \
+    'https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1%2Bcu12torch2.6cxx11abiFALSE-cp310-cp310-linux_x86_64.whl' && \
+    python -c 'import torch, flash_attn, flashvsr_attn, inference.run_stream'
+ENV PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 IMAGEIO_FFMPEG_EXE=/usr/bin/ffmpeg
+COPY sdk/labworker /app/labworker
+COPY flashvsr/flashvsr.py /app/
+ENTRYPOINT ["python", "/app/flashvsr.py"]
+CMD ["serve"]

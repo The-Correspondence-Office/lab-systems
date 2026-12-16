@@ -1,0 +1,3 @@
+H3 Video Prompt Writing Guide
+
+Write an H3 video prompt as a short shot description. Start with the framing and the scene, then describe the action in time order. Distinguish movement of the camera from movement of the subject. Preserve the first and last frame when supplied. Keep actions feasible in the specified duration. Include spoken lines verbatim and attribute them to the correct speaker. Only include sound cues if requested.

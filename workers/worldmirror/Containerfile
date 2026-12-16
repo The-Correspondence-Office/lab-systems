@@ -1,0 +1,17 @@
+FROM localhost/lab-worker-hunyuan3d:latest
+WORKDIR /opt/worldmirror
+ENV PYTHONPATH=/opt/worldmirror:/app HF_HUB_OFFLINE=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+RUN git init -q && git sparse-checkout set hyworld2/worldrecon && \
+    git fetch --depth=1 --filter=blob:none https://github.com/Tencent-Hunyuan/HY-World-2.0.git df9988efb87bfc0f4947eb3889411cf957478b06 && git checkout -q FETCH_HEAD && rm -rf .git
+# Use PyTorch SDPA on Ada instead of the external FlashAttention modules.
+RUN sed -i '1i# Modified by Lab: use PyTorch scaled dot product attention.\n' hyworld2/worldrecon/hyworldmirror/models/layers/attention.py && \
+    sed -i '/^try:$/,/^    _USE_FLASH_ATTN_V3 = False$/d; /        if q.dtype==torch.bfloat16/,/^        return x$/c\        return F.scaled_dot_product_attention(q, k, v, dropout_p=self.attn_drop.p if self.training else 0.0)' hyworld2/worldrecon/hyworldmirror/models/layers/attention.py
+RUN uv pip install --system --no-cache --no-deps plyfile==1.1.2 pycolmap==3.10.0 gsplat==1.5.3 && \
+    python -c 'from hyworld2.worldrecon.pipeline import WorldMirrorPipeline; import pycolmap'
+# The COLMAP registration must name the bundled images and use their actual size.
+RUN sed -i '1i# Modified by Lab: register exported views at inference resolution.' hyworld2/worldrecon/hyworldmirror/utils/inference_utils.py && \
+    sed -i '/^    ar = W \/ H$/,/^    image_names = /c\    new_w, new_h = W, H\n    image_names = [f"view_{i:03}.jpg" for i in range(S)]' hyworld2/worldrecon/hyworldmirror/utils/inference_utils.py
+COPY sdk/labworker /app/labworker
+COPY worldmirror/*.py /app/
+ENTRYPOINT ["python", "/app/worker.py"]
+CMD ["serve"]

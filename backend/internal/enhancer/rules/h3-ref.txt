@@ -1,0 +1,1 @@
+Identify what each supplied reference controls, such as the performer, setting, motion or voice. Use the labels from the request in their original order. Specify what changes during the shot and what must stay consistent. Do not infer the contents of an unavailable recording.

@@ -1,0 +1,5 @@
+# MiniMax H3 worker. Models and custom nodes (ComfyUI-MiniMax-H3-Turbo) come from host mounts.
+FROM localhost/lab-worker-comfy:latest
+COPY h3/h3_workflow.py h3/h3_worker.py /worker/
+ENTRYPOINT ["python", "/worker/h3_worker.py"]
+CMD ["serve"]

@@ -1,0 +1,28 @@
+FROM localhost/lab-worker-speech:latest
+WORKDIR /opt/4danyone
+RUN git init -q && git sparse-checkout set fdanyone scripts third_party && \
+    git fetch --depth=1 --filter=blob:none https://github.com/ant-research/4DAnyone.git 9a3b3caa0ca48629ec6d269bba5b842ad83c3ed0 && git checkout -q FETCH_HEAD && \
+    git submodule update --init --depth=1 third_party/GVHMR && rm -rf .git third_party/GVHMR/.git
+ENV CUDA_HOME=/opt/cuda TORCH_CUDA_ARCH_LIST=8.9 MAX_JOBS=3 UV_HTTP_TIMEOUT=300
+RUN uv pip install --system --no-cache ninja pybind11==2.13.4 && mkdir -p $CUDA_HOME && \
+    curl -fsSL --retry 3 https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-12.8.93-archive.tar.xz | tar xJ --strip-components=1 -C $CUDA_HOME && \
+    curl -fsSL --retry 3 https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-12.8.90-archive.tar.xz | tar xJ --strip-components=1 -C $CUDA_HOME && \
+    for dir in /usr/local/lib/python3.11/site-packages/nvidia/*/include; do cp -rn "$dir/." $CUDA_HOME/include/; done && \
+    mkdir -p $CUDA_HOME/lib64 && ln -s /usr/local/lib/python3.11/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12 $CUDA_HOME/lib64/libcudart.so && \
+    ln -s $CUDA_HOME/bin/nvcc /usr/local/bin/nvcc
+RUN uv pip install --system --no-cache torch==2.8.0 torchvision==0.23.0 -r requirements.txt && \
+    uv pip install --system --no-cache --no-build-isolation 'gsplat @ git+https://github.com/nerfstudio-project/gsplat.git@937e29912570c372bed6747a5c9bf85fed877bae'
+ENV PYTHONPATH=/opt/4danyone:/app HF_HUB_OFFLINE=1 OMP_NUM_THREADS=6 YOLO_CONFIG_DIR=/tmp/ultralytics
+RUN python -c 'import inference, reconstruct, gsplat; from fdanyone.reconstruction.pipeline import run'
+# Upstream validates the revision with git rev-parse at inference time.
+RUN cd third_party/GVHMR && git init -q && \
+    git fetch --depth=1 --filter=blob:none https://github.com/zju3dv/GVHMR.git 6ec3ca39336c50492c0fae65fba2fb831fc7d866 && git reset --mixed FETCH_HEAD
+RUN python -c 'from fdanyone.reconstruction.kernels import extension; extension()'
+# GVHMR imports turtle even for headless pose estimation.
+RUN apt-get update && apt-get install -y --no-install-recommends libtk8.6 && rm -rf /var/lib/apt/lists/* && python -c 'import turtle'
+COPY fdanyone/low-vram.patch /tmp/
+RUN git apply /tmp/low-vram.patch && python -m compileall -q fdanyone/model fdanyone/vendor
+COPY sdk/labworker /app/labworker
+COPY fdanyone/worker.py fdanyone/run.py fdanyone/export4d.py fdanyone/capture.py /app/
+ENTRYPOINT ["python", "/app/worker.py"]
+CMD ["serve"]

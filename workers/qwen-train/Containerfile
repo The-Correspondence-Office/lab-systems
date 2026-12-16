@@ -1,0 +1,24 @@
+# Reuse the verified MOSS environment exactly; no dependency re-resolution.
+# Override only with a promoted immutable copy of this same verified runtime.
+# The retention repository keeps this digest when the moss-train image is built again.
+ARG TRAIN_RUNTIME=localhost/lab-training-runtime@sha256:45109e191df4bedce943e6be325fa90e520a87343366fa28fa08d377e96cf798
+FROM ${TRAIN_RUNTIME}
+ARG TRAIN_RUNTIME
+RUN printf '%s\n' "$TRAIN_RUNTIME" | grep -Eq '@sha256:[0-9a-f]{64}$' \
+ && test "$(cat /opt/ai-toolkit/LAB_REVISION)" = 14f8f95090689b585093e5aaf48bc1e2e0a67ea4 \
+ && echo '7d0de2d3abe61a85f0349e4e6974b326997d535151979d7e5d087892f49ef911  /opt/ai-toolkit/LAB_REQUIREMENTS.lock' | sha256sum -c - \
+ && python -c 'import torch; assert torch.__version__ == "2.13.0+cu130", torch.__version__'
+# Shared lifecycle implementation, not a second copy inside qwen-train.
+COPY moss-train/contract.py moss-train/checkpoints.py moss-train/supervisor.py \
+     moss-train/previews.py moss-train/sampling.py moss-train/trainer.py \
+     moss-train/moss_train_worker.py /worker/
+COPY qwen-train/qwen_contract.py qwen-train/qwen_model.py qwen-train/qwen_sampling.py \
+     qwen-train/qwen_trainer.py qwen-train/qwen_train_worker.py /worker/qwen-train/
+ENV PYTHONPATH=/worker:/worker/qwen-train PYTHONUNBUFFERED=1 AI_TOOLKIT_ROOT=/opt/ai-toolkit \
+    MODELS_DIR=/models TRAINING_ROOT=/lab/training \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 WANDB_MODE=disabled NO_ALBUMENTATIONS_UPDATE=1
+WORKDIR /worker/qwen-train
+RUN python qwen_train_worker.py manifest > /opt/qwen-train-manifest.json
+ENTRYPOINT ["python", "/worker/qwen-train/qwen_train_worker.py"]
+CMD ["serve"]

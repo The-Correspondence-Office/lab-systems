@@ -1,0 +1,1 @@
+H3 Image integration notes: use the canvas in the request. Return a JSON object with one string field, expanded_caption, containing the complete prompt within the supplied character limit. Do not include analysis or Markdown.

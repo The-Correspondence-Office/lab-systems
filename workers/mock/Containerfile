@@ -1,0 +1,10 @@
+# The mock worker: python + ffmpeg, no GPU.
+FROM docker.io/library/python:3.12-slim-bookworm
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+COPY sdk/labworker /worker/labworker
+COPY mock/mock_worker.py /worker/
+ENV PYTHONPATH=/worker
+ENTRYPOINT ["python3", "/worker/mock_worker.py"]
+CMD ["serve"]

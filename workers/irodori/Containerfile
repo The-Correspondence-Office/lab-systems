@@ -1,0 +1,15 @@
+FROM localhost/lab-worker-speech:latest
+
+# Use the inference package only. Backport its one PEP 695 declaration to 3.11.
+RUN git init -q /opt/irodori && cd /opt/irodori && \
+    git fetch --depth=1 https://github.com/Aratako/Irodori-TTS.git 671c62b078acc6477662488d12da8e5814029e45 && \
+    git checkout FETCH_HEAD -- irodori_tts LICENSE && rm -rf .git && \
+    sed -i 's/^def merge_dataclass_overrides\[T\]/T = typing.TypeVar("T")\n\ndef merge_dataclass_overrides/' irodori_tts/config.py
+
+RUN uv pip install --system 'torch==2.8.*' 'torchaudio==2.8.*' \
+    transformers==5.12.1 safetensors==0.7.0 sentencepiece pyyaml \
+    'dacvae @ git+https://github.com/facebookresearch/dacvae.git@414c20785fc3a28373073ea8ef7a1316eeeaca6e'
+
+ENV PYTHONPATH=/opt/irodori:${PYTHONPATH} HF_HUB_OFFLINE=1
+RUN python -c 'from irodori_tts.inference_runtime import InferenceRuntime, RuntimeKey, SamplingRequest; from dacvae import DACVAE; from transformers import ModernBertModel'
+COPY speech/speech.py irodori/adapter.py /worker/

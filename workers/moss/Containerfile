@@ -1,0 +1,5 @@
+# Model files come from the read-only host mount; native nodes need no custom_nodes mount.
+FROM localhost/lab-worker-comfy:latest
+COPY moss/moss_worker.py /worker/
+ENTRYPOINT ["python", "/worker/moss_worker.py"]
+CMD ["serve"]

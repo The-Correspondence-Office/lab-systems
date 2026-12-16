@@ -1,0 +1,23 @@
+# Reuse the verified MOSS environment exactly; no dependency re-resolution.
+# Same promoted immutable runtime as krea-train (see workers/krea-train/README.md).
+ARG TRAIN_RUNTIME=localhost/lab-training-runtime@sha256:45109e191df4bedce943e6be325fa90e520a87343366fa28fa08d377e96cf798
+FROM ${TRAIN_RUNTIME}
+ARG TRAIN_RUNTIME
+RUN printf '%s\n' "$TRAIN_RUNTIME" | grep -Eq '@sha256:[0-9a-f]{64}$' \
+ && test "$(cat /opt/ai-toolkit/LAB_REVISION)" = 14f8f95090689b585093e5aaf48bc1e2e0a67ea4 \
+ && echo '7d0de2d3abe61a85f0349e4e6974b326997d535151979d7e5d087892f49ef911  /opt/ai-toolkit/LAB_REQUIREMENTS.lock' | sha256sum -c - \
+ && python -c 'import torch; assert torch.__version__ == "2.13.0+cu130", torch.__version__'
+# Shared lifecycle implementation, not a second copy inside flux3-train.
+COPY moss-train/contract.py moss-train/checkpoints.py moss-train/supervisor.py \
+     moss-train/previews.py moss-train/sampling.py moss-train/trainer.py \
+     moss-train/moss_train_worker.py /worker/
+COPY flux3-train/flux3_contract.py flux3-train/flux3_model.py flux3-train/flux3_sampling.py \
+     flux3-train/flux3_trainer.py flux3-train/flux3_train_worker.py /worker/flux3-train/
+ENV PYTHONPATH=/worker:/worker/flux3-train PYTHONUNBUFFERED=1 AI_TOOLKIT_ROOT=/opt/ai-toolkit \
+    MODELS_DIR=/models TRAINING_ROOT=/lab/training \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 WANDB_MODE=disabled NO_ALBUMENTATIONS_UPDATE=1
+WORKDIR /worker/flux3-train
+RUN python flux3_train_worker.py manifest > /opt/flux3-train-manifest.json
+ENTRYPOINT ["python", "/worker/flux3-train/flux3_train_worker.py"]
+CMD ["serve"]

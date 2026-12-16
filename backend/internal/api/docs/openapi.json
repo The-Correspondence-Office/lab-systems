@@ -1,0 +1,4321 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Lab API",
+  "version": "2.0.0",
+  "description": "Queue image, video, audio, mesh and scene jobs on the lab GPU, and read the results. Every user sees only their own data; the GPU queue is shared. Scripts send a personal API key (Authorization: Bearer lab_…), made in the lab's settings; the browser uses a session cookie from /api/auth/login. Guide: /api/docs. Requests from other websites in a browser are refused (403)."
+ },
+ "servers": [
+  {
+   "url": "http://127.0.0.1:7861"
+  }
+ ],
+ "security": [
+  {
+   "apiKey": []
+  },
+  {
+   "session": []
+  }
+ ],
+ "paths": {
+  "/api/characters": {
+   "get": {
+    "summary": "List characters",
+    "responses": {
+     "200": {
+      "description": "List characters",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "characters": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Character"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Character",
+    "responses": {
+     "201": {
+      "description": "Create Character",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Character"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Character"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/characters/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Read Character",
+    "responses": {
+     "200": {
+      "description": "Read Character",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Character"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Replace Character at current revision",
+    "responses": {
+     "200": {
+      "description": "Replace Character at current revision",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Character"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Character"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Character",
+    "responses": {
+     "204": {
+      "description": "Delete Character"
+     }
+    },
+    "parameters": [
+     {
+      "name": "revision",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/dialogue": {
+   "get": {
+    "summary": "List dialogue",
+    "responses": {
+     "200": {
+      "description": "List dialogue",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "dialogue": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/DialogueScene"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create DialogueScene",
+    "responses": {
+     "201": {
+      "description": "Create DialogueScene",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DialogueScene"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DialogueScene"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dialogue/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Read DialogueScene",
+    "responses": {
+     "200": {
+      "description": "Read DialogueScene",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DialogueScene"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Replace DialogueScene at current revision",
+    "responses": {
+     "200": {
+      "description": "Replace DialogueScene at current revision",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DialogueScene"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DialogueScene"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete DialogueScene",
+    "responses": {
+     "204": {
+      "description": "Delete DialogueScene"
+     }
+    },
+    "parameters": [
+     {
+      "name": "revision",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ]
+   }
+  },
+  "/api/dialogue/{id}/takes": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Queue line takes",
+    "responses": {
+     "201": {
+      "description": "Queue line takes",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DialogueScene"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer"
+         },
+         "index": {
+          "type": "integer"
+         },
+         "count": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dialogue/{id}/suggest": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Send script and voice notes to remote enhancer with consent",
+    "responses": {
+     "200": {
+      "description": "Send script and voice notes to remote enhancer with consent",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "instruction": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer"
+         },
+         "index": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dialogue/{id}/mix.wav": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Download mix",
+    "responses": {
+     "200": {
+      "description": "Download mix",
+      "content": {
+       "audio/wav": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dialogue/{id}/subtitles.srt": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Download subtitles",
+    "responses": {
+     "200": {
+      "description": "Download subtitles",
+      "content": {
+       "application/x-subrip": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "summary": "Log in and get a session cookie",
+    "operationId": "login",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "password"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The user; Set-Cookie has the 30-day session",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "summary": "End the current session",
+    "operationId": "logout",
+    "responses": {
+     "204": {
+      "description": "Logged out"
+     }
+    }
+   }
+  },
+  "/api/auth/me": {
+   "get": {
+    "summary": "The current user",
+    "operationId": "me",
+    "responses": {
+     "200": {
+      "description": "User",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/auth/password": {
+   "put": {
+    "summary": "Change your password; ends your other sessions",
+    "operationId": "changePassword",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string"
+         },
+         "new": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 256
+         }
+        },
+        "required": [
+         "current",
+         "new"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Changed"
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/auth/keys": {
+   "get": {
+    "summary": "Your API keys (without the secret)",
+    "operationId": "listKeys",
+    "responses": {
+     "200": {
+      "description": "Keys",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "keys": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/APIKey"
+           }
+          }
+         },
+         "required": [
+          "keys"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Make an API key; the response is the only time it is shown",
+    "operationId": "createKey",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/APIKey"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "key"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/auth/keys/{id}": {
+   "delete": {
+    "summary": "Revoke one of your API keys",
+    "operationId": "deleteKey",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Revoked"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/users": {
+   "get": {
+    "summary": "All users (admin)",
+    "operationId": "listUsers",
+    "responses": {
+     "200": {
+      "description": "Users",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "users": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/User"
+           }
+          }
+         },
+         "required": [
+          "users"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "summary": "Make a user (admin)",
+    "operationId": "createUser",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,40}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 256
+         },
+         "admin": {
+          "type": "boolean",
+          "default": false
+         }
+        },
+        "required": [
+         "name",
+         "password"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "User",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/User"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/users/{id}": {
+   "put": {
+    "summary": "Reset a password, or set admin or disabled (admin). A reset or disable ends the user's sessions; disabled users' keys stop working.",
+    "operationId": "updateUser",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 256
+         },
+         "admin": {
+          "type": "boolean"
+         },
+         "disabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Changed"
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/kinds/{kind}/prompt-guide": {
+   "get": {
+    "summary": "Read prompt rules without calling the remote enhancer",
+    "operationId": "getPromptGuide",
+    "parameters": [{"name":"kind","in":"path","required":true,"schema":{"type":"string"}}],
+    "responses": {
+     "200": {
+      "description": "Model instructions or local prompting advice",
+      "content": {"application/json":{"schema":{
+       "type":"object", "required":["kind","rules"],
+       "properties":{"kind":{"type":"string"},"rules":{"type":"string"},
+        "advice":{"type":"string","description":"Guide without the appended example list"},
+        "examples":{"type":"array","items":{"type":"object","required":["title","instruction"],"properties":{"title":{"type":"string"},"instruction":{"type":"string"}}}}
+       }
+      }}}
+     },
+     "404": {"description":"Unknown kind or no guide"}
+    }
+   }
+  },
+  "/api/kinds": {
+   "get": {
+    "summary": "List the job kinds with their parameter schemas, input slots and availability",
+    "operationId": "listKinds",
+    "responses": {
+     "200": {
+      "description": "The kinds",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "kinds": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Kind"
+           }
+          }
+         },
+         "required": [
+          "kinds"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/jobs": {
+   "get": {
+    "summary": "The latest 50 jobs, newest first",
+    "operationId": "listJobs",
+    "responses": {
+     "200": {
+      "description": "Jobs",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "jobs": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Job"
+           }
+          }
+         },
+         "required": [
+          "jobs"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Queue jobs",
+    "operationId": "queueJobs",
+    "description": "count queues that many jobs; a seed of -1 becomes a random seed per job, a fixed seed counts up per job.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/JobRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The new job IDs",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "jobs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "jobs"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/jobs/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Job ID"
+    }
+   ],
+   "get": {
+    "summary": "One job, with its output items",
+    "operationId": "getJob",
+    "responses": {
+     "200": {
+      "description": "The job",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Job"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "outputs": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Item"
+             }
+            }
+           },
+           "required": [
+            "outputs"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Cancel a queued or running job",
+    "operationId": "cancelJob",
+    "responses": {
+     "200": {
+      "description": "Cancelling",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "cancelling": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "502": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/jobs/{id}/move": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Job ID"
+    }
+   ],
+   "post": {
+    "summary": "Move a queued job",
+    "operationId": "moveJob",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "before": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "description": "Put the job before this job; null: at the end of the queue."
+         }
+        },
+        "required": [
+         "before"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Moved",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "moved": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/jobs/retry": {
+   "post": {
+    "summary": "Queue finished generation jobs again as one batch",
+    "operationId": "retryJobs",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "jobs": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "minItems": 1,
+          "maxItems": 64
+         }
+        },
+        "required": [
+         "jobs"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The new jobs",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "jobs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "jobs"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/jobs/{id}/retry": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Job ID"
+    }
+   ],
+   "post": {
+    "summary": "Queue a finished job again with the same params and inputs",
+    "operationId": "retryJob",
+    "responses": {
+     "201": {
+      "description": "The new job",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "id"
+         ]
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/scheduler": {
+   "get": {
+    "summary": "Whether the queue is paused and which worker holds the GPU",
+    "operationId": "getScheduler",
+    "responses": {
+     "200": {
+      "description": "State",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SchedulerState"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Pause the queue and free the GPU, or resume",
+    "operationId": "setScheduler",
+    "description": "Pausing puts a running job back in the queue and stops the worker. Only resume when the user asks: they may have freed the GPU on purpose.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "paused": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "paused"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "State",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SchedulerState"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/uploads": {
+   "post": {
+    "summary": "Upload a file; it becomes an item",
+    "operationId": "upload",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "contentMediaType": "application/octet-stream",
+        "description": "The raw file: image, video, audio or standalone binary glTF 2.0 (.glb). Mesh textures must use embedded bufferViews. No URIs, including data URIs."
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "The new item",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Item"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     },
+     "415": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/items": {
+   "get": {
+    "summary": "The gallery, newest first",
+    "operationId": "listItems",
+    "parameters": [
+     {
+      "name": "media",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "image",
+        "video",
+        "audio",
+        "mesh",
+        "scene"
+       ]
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Job kind of results"
+     },
+     {
+      "name": "origin",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "job",
+        "upload"
+       ]
+      }
+     },
+     {
+      "name": "favorites",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "0",
+        "1"
+       ]
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "description": "Text that the prompt of a result must contain"
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Cursor: the next value of the previous page"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Item"
+           }
+          },
+          "next": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "items",
+          "next"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/items/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Item ID"
+    }
+   ],
+   "get": {
+    "summary": "One item, with the job that made it",
+    "operationId": "getItem",
+    "responses": {
+     "200": {
+      "description": "The item",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Item"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "job": {
+             "$ref": "#/components/schemas/Job"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete an item and its file",
+    "operationId": "deleteItem",
+    "description": "Returns 409 for active job inputs, saved character references and saved dialogue takes. Remove the reference or take first.",
+    "responses": {
+     "200": {
+      "description": "Deleted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deleted": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/items/{id}/favorite": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Item ID"
+    }
+   ],
+   "put": {
+    "summary": "Mark or unmark a favorite",
+    "operationId": "setFavorite",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "favorite": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "favorite"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "favorite": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/items/prune": {
+   "post": {
+    "summary": "Delete unprotected results through an item ID",
+    "operationId": "prune",
+    "description": "Keeps favorites, uploads, saved character images, meshes and voice references, all saved dialogue takes (even unselected ones), and inputs of active jobs and kept results. Cannot be undone: only with the user's consent.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "through": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "through"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Deleted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deleted": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/media/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Item ID"
+    }
+   ],
+   "get": {
+    "summary": "The file of an item (range requests work)",
+    "operationId": "getMedia",
+    "responses": {
+     "200": {
+      "description": "The file, with the item's MIME type (model/gltf-binary for .glb meshes, application/zip for scenes)"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/media/{id}/{filename}": {
+   "get": {
+    "summary": "Read a scene file by exact top-level name (range requests work)",
+    "operationId": "getSceneFile",
+    "description": "MP4 members such as view_000.mp4 and orbit.mp4 use video/mp4.",
+    "parameters": [
+     {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1}},
+     {"name": "filename", "in": "path", "required": true, "schema": {"type": "string"}, "example": "scene.splat"}
+    ],
+    "responses": {
+     "200": {"description": "Scene file bytes"},
+     "404": {"$ref": "#/components/responses/Error"}
+    }
+   }
+  },
+  "/thumbs/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Item ID"
+    }
+   ],
+   "get": {
+    "summary": "A JPEG thumbnail of an image, video or scene",
+    "operationId": "getThumb",
+    "responses": {
+     "200": {
+      "description": "JPEG",
+      "content": {
+       "image/jpeg": {}
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "summary": "The prompt enhancer settings (never the API key)",
+    "operationId": "getSettings",
+    "responses": {
+     "200": {
+      "description": "Settings",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "enhancer": {
+           "$ref": "#/components/schemas/EnhancerSettings"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Change the prompt enhancer settings",
+    "operationId": "putSettings",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enhancer": {
+          "type": "object",
+          "properties": {
+           "base_url": {
+            "type": "string"
+           },
+           "model": {
+            "type": "string"
+           },
+           "api_key": {
+            "type": "string",
+            "description": "Absent: keep the stored key; empty: remove it."
+           }
+          },
+          "required": [
+           "base_url",
+           "model"
+          ]
+         }
+        },
+        "required": [
+         "enhancer"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Settings",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "enhancer": {
+           "$ref": "#/components/schemas/EnhancerSettings"
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/enhance/models": {
+   "post": {
+    "summary": "List the models of the enhancer server",
+    "operationId": "enhanceModels",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "base_url": {
+          "type": "string",
+          "description": "Empty: the saved URL"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Models",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "models": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "vision": {
+              "type": [
+               "boolean",
+               "null"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "502": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/enhance": {
+   "post": {
+    "summary": "Rewrite a prompt with the remote LLM, with the rules of the kind",
+    "operationId": "enhance",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string"
+         },
+         "prompt": {
+          "type": "string"
+         },
+         "context": {
+          "type": "object",
+          "description": "Extra facts for the rules, for example the chosen aspect"
+         },
+         "images": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "integer"
+            },
+            "label": {
+             "type": "string"
+            },
+            "role": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "item"
+           ]
+          }
+         }
+        },
+        "required": [
+         "kind",
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The new prompt",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "prompt": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "rules_sha256": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "prompt"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "502": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/events": {
+   "get": {
+    "summary": "Server-sent events: notices of changes",
+    "operationId": "events",
+    "description": "Each event has a type (job, item, worker, settings) and data {\"type\", \"id\", \"name\"}. Read the changed object again after a notice.",
+    "responses": {
+     "200": {
+      "description": "An event stream",
+      "content": {
+       "text/event-stream": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/docs": {
+   "get": {
+    "summary": "The API guide (Markdown)",
+    "operationId": "guide",
+    "responses": {
+     "200": {
+      "description": "Markdown",
+      "content": {
+       "text/markdown": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/docs/training": {
+   "get": {
+    "summary": "The LoRA training guide (Markdown): researched presets, captions, triggers and checkpoint reading",
+    "operationId": "trainingGuide",
+    "responses": {
+     "200": {
+      "description": "Markdown",
+      "content": {
+       "text/markdown": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/openapi.json": {
+   "get": {
+    "summary": "This file",
+    "operationId": "openapi",
+    "responses": {
+     "200": {
+      "description": "OpenAPI 3.1",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/api/training/datasets": {
+   "get": {
+    "summary": "List owned training datasets",
+    "operationId": "listTrainingDatasets",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "datasets": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/TrainingDataset"
+           }
+          }
+         },
+         "required": [
+          "datasets"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "summary": "Create an empty training dataset",
+    "operationId": "createTrainingDataset",
+    "responses": {
+     "201": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingDataset"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Read an editable training dataset",
+    "operationId": "getTrainingDataset",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingDataset"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "put": {
+    "summary": "Save reviewed dataset captions and settings",
+    "operationId": "putTrainingDataset",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingDataset"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "name": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "instructions": {
+          "type": "string",
+          "maxLength": 4000
+         },
+         "config": {
+          "$ref": "#/components/schemas/TrainingConfig"
+         },
+         "images": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/TrainingImageEdit"
+          },
+          "maxItems": 100
+         }
+        },
+        "required": [
+         "revision",
+         "name",
+         "instructions",
+         "config",
+         "images"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "description": "Supply all current image IDs exactly once. Revisions reject stale updates. Tags are organizational; captions condition training."
+   },
+   "delete": {
+    "summary": "Delete the source dataset (snapshots and runs survive)",
+    "operationId": "deleteTrainingDataset",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deleted": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "deleted"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}/images": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Upload one raw JPEG, PNG or single-frame WebP",
+    "operationId": "uploadTrainingImage",
+    "responses": {
+     "201": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingDataset"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "description": "Maximum 32 MiB per image, 100 images and 2 GiB per dataset. Original filename is metadata only.",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "image/jpeg": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/png": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "image/webp": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}/images/{image}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    },
+    {
+     "name": "image",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Download an owned training image",
+    "operationId": "serveTrainingImage",
+    "responses": {
+     "200": {
+      "description": "Image bytes"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Remove an image from the editable dataset",
+    "operationId": "deleteTrainingImage",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingDataset"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}/images/{image}/thumb": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    },
+    {
+     "name": "image",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Training image thumbnail",
+    "operationId": "serveTrainingThumb",
+    "responses": {
+     "200": {
+      "description": "JPEG thumbnail"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}/train": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Snapshot the reviewed dataset and queue MOSS or Krea 2 RAW training",
+    "operationId": "queueTraining",
+    "responses": {
+     "201": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "id"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "revision"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "description": "Uses the shared FIFO GPU queue. Later dataset edits/deletion cannot change this immutable snapshot."
+   }
+  },
+  "/api/training/runs/{job}/resume": {
+   "parameters": [
+    {
+     "name": "job",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   ],
+   "post": {
+    "summary": "Resume an interrupted run, or continue a run to more steps, in a new job",
+    "operationId": "resumeTraining",
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000,
+          "description": "Total steps of the new run. Required to continue a done run; must be more than its steps. For an interrupted run, at least its steps; omitted keeps them."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "id"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "description": "Starts a new job from the run's latest checkpoint (adapter and optimizer state) with the same snapshot and settings. Without a body, a failed or cancelled run continues to its own step count. With `steps`, a done run continues to that higher count, and an interrupted run can also go further; fewer steps are refused. Continuation is not bit-exact RNG/data-loader replay. Generic job retry starts fresh."
+   }
+  },
+  "/api/training/runs/{job}/previews": {
+   "parameters": [
+    {
+     "name": "job",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   ],
+   "get": {
+    "summary": "List published baseline and checkpoint previews",
+    "operationId": "listTrainingPreviews",
+    "description": "Training jobs only, in any lifecycle state (including failed/cancelled). Sets sorted by step ascending. Returns {\"previews\":[]} with 200 when no previews/run directory exists. Validates exact manifests, frozen settings, safe paths, bounded PNG sizes and dimension headers; full PNG decode and SHA256 verification happen when serving an image. Staging directories are ignored.",
+    "responses": {
+     "200": {
+      "description": "Published preview sets",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "previews": {
+           "type": "array",
+           "maxItems": 101,
+           "items": {
+            "$ref": "#/components/schemas/TrainingPreview"
+           }
+          }
+         },
+         "required": [
+          "previews"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/runs/{job}/previews/{step}/{index}": {
+   "parameters": [
+    {
+     "name": "job",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    {
+     "name": "step",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    {
+     "name": "index",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   ],
+   "get": {
+    "summary": "Serve a verified PNG from a published preview set",
+    "operationId": "serveTrainingPreview",
+    "description": "Canonical decimal step/index only. Serves only files named by a fully published, validated set. Enforces 16 MiB/image, single-frame PNG, exact square resolution and SHA256. No arbitrary paths, logs or other run files are exposed. Missing jobs/non-training jobs/sets/images return 404; invalid paths/manifests/images return controlled 400 errors; invalid frozen job config returns 409.",
+    "responses": {
+     "200": {
+      "description": "Verified PNG",
+      "content": {
+       "image/png": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/loras": {
+   "get": {
+    "summary": "List managed trained LoRAs",
+    "operationId": "listTrainingLoRAs",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "loras": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/TrainingLoRA"
+           }
+          }
+         },
+         "required": [
+          "loras"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/loras/{id}/download": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "get": {
+    "summary": "Download a managed trained LoRA",
+    "operationId": "downloadTrainingLoRA",
+    "responses": {
+     "200": {
+      "description": "Safetensors attachment",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/datasets/{id}/suggest": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Propose captions and tags without saving or queueing",
+    "operationId": "suggestTrainingCaptions",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "revision": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "model": {
+           "type": "string"
+          },
+          "rules_sha256": {
+           "type": "string"
+          },
+          "images": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/TrainingImageEdit"
+           },
+           "maxItems": 8
+          }
+         },
+         "required": [
+          "revision",
+          "model",
+          "rules_sha256",
+          "images"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "429": {
+      "$ref": "#/components/responses/Error"
+     },
+     "502": {
+      "$ref": "#/components/responses/Error"
+     },
+     "503": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "instructions": {
+          "type": "string",
+          "maxLength": 4000
+         },
+         "provider": {
+          "type": "string",
+          "enum": ["remote", "local"],
+          "default": "remote"
+         },
+         "image_ids": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{32}$"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "uniqueItems": true
+         }
+        },
+        "required": [
+         "revision",
+         "instructions",
+         "image_ids"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "description": "Only these selected images are sent to the configured remote LLM (resized to 1024px). Known text-only models are rejected. Stale in-flight revisions return 409. Review and save separately."
+   }
+  },
+  "/api/training/datasets/{id}/configure": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Propose bounded training settings without saving or queueing",
+    "operationId": "suggestTrainingConfig",
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "revision": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "model": {
+           "type": "string"
+          },
+          "rules_sha256": {
+           "type": "string"
+          },
+          "config": {
+           "$ref": "#/components/schemas/TrainingConfig"
+          },
+          "notes": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "maxItems": 12
+          }
+         },
+         "required": [
+          "revision",
+          "model",
+          "rules_sha256",
+          "config",
+          "notes"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "revision": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "instructions": {
+          "type": "string",
+          "maxLength": 4000
+         },
+         "images": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/TrainingImageEdit"
+          },
+          "maxItems": 100
+         }
+        },
+        "required": [
+         "revision",
+         "instructions",
+         "images"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "description": "Text-only analysis of complete proposed captions and dimensions; preserves chosen base/name and nonempty explicit trigger. Review and save separately. Training JSON is limited to 1 MiB. Proposals use exactly the original name/base/trigger/steps/rank/learning_rate/resolution/save_every/seed protocol. Private preview_prompts and preview_steps are omitted entirely from LLM context and cannot be proposed. Current preview settings are preserved on the result; the entire merged config is validated before returning."
+   }
+  },
+  "/api/training/runs": {
+   "get": {
+    "tags": [
+     "Training"
+    ],
+    "operationId": "listTrainingRuns",
+    "summary": "Training history, newest job ID first",
+    "description": "Filters moss.train and krea.train at the SQL source before pagination; includes all states, without logs or files. GET /api/jobs/{id} supplies run detail.",
+    "parameters": [
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 30
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingRunPage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/runs/{job}/checkpoints": {
+   "parameters": [
+    {
+     "name": "job",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   ],
+   "get": {
+    "tags": [
+     "Training"
+    ],
+    "operationId": "listTrainingCheckpoints",
+    "summary": "List actual published matched checkpoints",
+    "description": "MOSS or Krea training jobs only (moss.train/moss-train or krea.train/krea-train, no inputs, matching frozen base family). Ascending numeric steps, including noninterval cancellation saves, independent of previews/latest.json. Pending jobs return an empty array. Reads bounded metadata, not full adapter/optimizer hashes. Validates run config/dataset/fingerprint binding, exact published bundle names, pair metadata, regular files and confined non-symlink paths. Staging is ignored; malformed or same-step ambiguous published bundles fail closed.",
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "checkpoints": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/TrainingCheckpoint"
+           }
+          }
+         },
+         "required": [
+          "checkpoints"
+         ],
+         "additionalProperties": false
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/api/training/runs/{job}/checkpoints/{step}": {
+   "parameters": [
+    {
+     "name": "job",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    {
+     "name": "step",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000,
+      "description": "Actual completed step, at most the frozen config.steps; no save interval or preview requirement."
+     }
+    }
+   ],
+   "put": {
+    "tags": [
+     "Training"
+    ],
+    "operationId": "putTrainingCheckpoint",
+    "summary": "Promote or rename one exact checkpoint adapter",
+    "description": "Requires canonical decimal step. Copies only the selected published adapter into the managed catalog after safetensors and SHA256 validation; leaves checkpoint/optimizer untouched. Idempotent by job + effective step: rename/retry keeps ID, weights, SHA256, original name/config and provenance. Legacy final adapters retain IDs and automatic final import reuses a promoted final, never an intermediate. No GPU job, queue change, alias or arbitrary path. Refresh checkpoint/catalog metadata after success (no additional SSE event).",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrainingNicknameUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingLoRA"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     },
+     "409": {
+      "$ref": "#/components/responses/Error"
+     },
+     "413": {
+      "$ref": "#/components/responses/Error"
+     },
+     "415": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Character": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "personality": {
+      "type": "string"
+     },
+     "speaker": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "instruction": {
+      "type": "string"
+     },
+     "reference_text": {
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "reference": {
+      "type": "integer"
+     },
+     "mesh": {
+      "type": "integer"
+     },
+     "mode": {
+      "enum": [
+       "custom",
+       "design",
+       "clone"
+      ]
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "item": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "loras": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "DialogueScene": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "context": {
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "lines": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "prompt": {
+         "type": "string"
+        },
+        "instruction": {
+         "type": "string"
+        },
+        "character": {
+         "type": "integer"
+        },
+        "target_ms": {
+         "type": "integer"
+        },
+        "gap_ms": {
+         "type": "integer"
+        },
+        "selected": {
+         "type": "integer"
+        },
+        "jobs": {
+         "type": "array",
+         "items": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "Kind": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "worker": {
+      "type": "string"
+     },
+     "form": {
+      "type": "string"
+     },
+     "output": {
+      "enum": [
+       "image",
+       "video",
+       "audio",
+       "mesh",
+       "scene",
+       "score",
+       "lora"
+      ]
+     },
+     "max_runtime_s": {
+      "type": "integer"
+     },
+     "prompt_guide": {
+      "type": "string",
+      "description": "Relative GET path for the prompting rules, if available."
+     },
+     "enhance": {
+      "type": "string",
+      "description": "Prompt enhancer rule set; absent: no enhancer"
+     },
+     "params": {
+      "type": "object",
+      "description": "JSON Schema (draft 2020-12) of the params, with defaults. x- keys are form hints."
+     },
+     "inputs": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/InputSlot"
+      }
+     },
+     "available": {
+      "type": "boolean"
+     },
+     "reason": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Why the kind cannot run now"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "worker",
+     "params",
+     "inputs",
+     "output",
+     "available",
+     "reason"
+    ]
+   },
+   "InputSlot": {
+    "description": "The views slot of fdanyone.reconstruct accepts only a scene from fdanyone.views (item or job output 0).",
+    "type": "object",
+    "properties": {
+     "field": {
+      "type": "string"
+     },
+     "media": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "image",
+        "video",
+        "audio",
+        "mesh",
+        "scene"
+       ]
+      }
+     },
+     "min": {
+      "type": "integer"
+     },
+     "max": {
+      "type": "integer"
+     },
+     "source_kind": {"type": "string", "description": "Required source job kind."},
+     "roles": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Allowed values of an entry's role"
+     },
+     "crop": {
+      "type": "string",
+      "description": "The param that holds the aspect; entries may carry a crop"
+     },
+     "prompts": {
+      "type": "boolean",
+      "description": "Entries may carry boxes and points (segmentation)"
+     },
+     "draw": {
+      "type": "object",
+      "properties": {
+       "modes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "source": {
+        "type": "string"
+       }
+      },
+      "description": "The web app can draw masks or annotations for this slot"
+     }
+    },
+    "required": [
+     "field",
+     "media",
+     "min",
+     "max"
+    ]
+   },
+   "Input": {
+    "type": "object",
+    "description": "An input entry: an item, or an output of another job (the new job waits for it). Other keys are data for the worker, for example role, crop, or boxes and points.",
+    "properties": {
+     "item": {
+      "type": "integer"
+     },
+     "job": {
+      "type": "integer"
+     },
+     "output": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+     },
+     "role": {
+      "type": "string"
+     },
+     "crop": {
+      "type": "object",
+      "properties": {
+       "x": {
+        "type": "integer"
+       },
+       "y": {
+        "type": "integer"
+       },
+       "w": {
+        "type": "integer"
+       },
+       "h": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "x",
+       "y",
+       "w",
+       "h"
+      ]
+     },
+     "boxes": {
+      "type": "array",
+      "description": "For slots with prompts: boxes to segment, in pixels of the image or the first video frame.",
+      "items": {
+       "type": "object",
+       "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+       ],
+       "properties": {
+        "x": {
+         "type": "integer"
+        },
+        "y": {
+         "type": "integer"
+        },
+        "w": {
+         "type": "integer"
+        },
+        "h": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "points": {
+      "type": "array",
+      "description": "For slots with prompts: click points, positive to include a spot, false to exclude it, in pixels of the image or the first video frame.",
+      "items": {
+       "type": "object",
+       "required": [
+        "x",
+        "y",
+        "positive"
+       ],
+       "properties": {
+        "x": {
+         "type": "integer"
+        },
+        "y": {
+         "type": "integer"
+        },
+        "positive": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "item"
+      ],
+      "not": {
+       "required": [
+        "output"
+       ]
+      }
+     },
+     {
+      "required": [
+       "job"
+      ]
+     }
+    ]
+   },
+   "JobInput": {
+    "type": "object",
+    "properties": {
+     "field": {
+      "type": "string"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "item_id": {
+      "type": "integer"
+     },
+     "source_job": {
+      "type": "integer"
+     },
+     "source_output": {
+      "type": "integer"
+     },
+     "data": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "field",
+     "position"
+    ],
+    "description": "A stored input of a job"
+   },
+   "Job": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "worker": {
+      "type": "string"
+     },
+     "params": {
+      "type": "object"
+     },
+     "state": {
+      "enum": [
+       "queued",
+       "starting",
+       "running",
+       "done",
+       "failed",
+       "cancelled"
+      ]
+     },
+     "created": {
+      "type": "integer"
+     },
+     "started": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "finished": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "progress": {
+      "type": "object",
+      "properties": {
+       "step": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       },
+       "stage": {
+        "type": "string"
+       }
+      }
+     },
+     "meta": {
+      "type": "object",
+      "description": "What the worker used, for example the real seed"
+     },
+     "error": {
+      "type": "string"
+     },
+     "inputs": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/JobInput"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "worker",
+     "params",
+     "state",
+     "created",
+     "started",
+     "finished",
+     "inputs"
+    ]
+   },
+   "Item": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "job_id": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "kind": {
+      "type": "string"
+     },
+     "origin": {
+      "enum": [
+       "job",
+       "upload"
+      ]
+     },
+     "media": {
+      "enum": [
+       "image",
+       "video",
+       "audio",
+       "mesh",
+       "scene"
+      ]
+     },
+     "mime": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     },
+     "duration": {
+      "type": "number"
+     },
+     "favorite": {
+      "type": "boolean"
+     },
+     "created": {
+      "type": "integer"
+     },
+     "output": {
+      "type": "integer"
+     },
+     "url": {
+      "type": "string"
+     },
+     "thumb": {
+      "description": "Null for audio and mesh items.",
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "origin",
+     "media",
+     "mime",
+     "size",
+     "favorite",
+     "created",
+     "url",
+     "thumb"
+    ]
+   },
+   "SchedulerState": {
+    "type": "object",
+    "properties": {
+     "paused": {
+      "type": "boolean"
+     },
+     "worker": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "paused",
+     "worker"
+    ]
+   },
+   "EnhancerSettings": {
+    "type": "object",
+    "properties": {
+     "base_url": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "local_captions": {
+      "type": "boolean",
+      "readOnly": true
+     },
+     "has_api_key": {
+      "type": "boolean"
+     }
+    }
+   },
+   "JobRequest": {
+    "description": "Filled in by labd from the live kinds"
+   },
+   "TrainingConfig": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "base": {
+      "enum": [
+       "sft",
+       "base",
+       "krea2",
+       "qwen2",
+       "zimage",
+       "flux3"
+      ],
+      "default": "sft"
+     },
+     "trigger": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000,
+      "default": 1000
+     },
+     "rank": {
+      "type": "integer",
+      "enum": [
+       4,
+       8,
+       16,
+       32,
+       64
+      ],
+      "default": 16
+     },
+     "alpha": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 128,
+      "description": "LoRA alpha. Omitted or 0 means alpha = rank (legacy). Effective adapter scale is alpha/rank."
+     },
+     "caption_dropout": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.3,
+      "description": "Share of training steps that use the trigger alone (empty caption without a trigger). Omitted or 0 disables it. Works with cached text embeddings."
+     },
+     "learning_rate": {
+      "type": "number",
+      "minimum": 1e-06,
+      "maximum": 0.001,
+      "default": 0.0001
+     },
+     "resolution": {
+      "type": "integer",
+      "enum": [
+       512,
+       768,
+       1024
+      ],
+      "default": 768
+     },
+     "save_every": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 250
+     },
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "default": 42
+     },
+     "preview_prompts": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2000,
+       "description": "Nonblank Unicode text; no controls except newline, carriage return and tab."
+      },
+      "description": "Optional private evaluation prompts. Omitted or [] disables previews. Never sent to the remote LLM. Frozen when queued; preview sampling adds GPU time to the same single-GPU job."
+     },
+     "preview_steps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0,
+      "description": "Preview inference steps: 0 or omitted means model default (MOSS 50, Krea 2 RAW 52); otherwise 1–100."
+     },
+     "preview_cfg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Preview CFG: 0 or omitted means model default (MOSS 3, Krea 2 RAW toolkit 4.5 = native 3.5); otherwise 1–10."
+     },
+     "preview_strengths": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 2
+      },
+      "description": "Checkpoint LoRA strengths, distinct. Omitted means [1]. Each checkpoint renders every prompt once per strength. With previews on, ceil(steps/save_every) × strengths must be <= 100."
+     },
+     "preview_aspect": {
+      "type": "string",
+      "enum": [
+       "",
+       "2:3",
+       "3:2",
+       "3:4",
+       "4:3",
+       "9:16",
+       "16:9"
+      ],
+      "description": "Preview width:height. Omitted or empty is square. Size keeps about resolution² pixels: each side is 16 × floor(resolution × sqrt(ratio) / 16 + 0.5)."
+     }
+    },
+    "required": [
+     "name",
+     "base",
+     "trigger",
+     "steps",
+     "rank",
+     "learning_rate",
+     "resolution",
+     "save_every",
+     "seed"
+    ],
+    "additionalProperties": false,
+    "description": "Reviewed settings frozen at queue time. With previews enabled, ceil(steps/save_every) must be <=100. Omitted preview fields preserve legacy config serialization."
+   },
+   "TrainingImageEdit": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     },
+     "caption": {
+      "type": "string",
+      "maxLength": 2000
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "maxItems": 32
+     }
+    },
+    "required": [
+     "id",
+     "caption",
+     "tags"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingImage": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     },
+     "caption": {
+      "type": "string",
+      "maxLength": 2000
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "maxItems": 32
+     },
+     "name": {
+      "type": "string"
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "mime": {
+      "enum": [
+       "image/jpeg",
+       "image/png",
+       "image/webp"
+      ]
+     },
+     "url": {
+      "type": "string"
+     },
+     "thumb": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "caption",
+     "tags",
+     "name",
+     "width",
+     "height",
+     "size",
+     "mime",
+     "url",
+     "thumb"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingDataset": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "instructions": {
+      "type": "string",
+      "maxLength": 4000
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "created": {
+      "type": "integer"
+     },
+     "config": {
+      "$ref": "#/components/schemas/TrainingConfig"
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TrainingImage"
+      },
+      "maxItems": 100
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "instructions",
+     "revision",
+     "created",
+     "config",
+     "images"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingLoRA": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     },
+     "job_id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Immutable original config.name for provenance. Display nickname || name; never rename config.name."
+     },
+     "base": {
+      "enum": [
+       "sft",
+       "base",
+       "krea2",
+       "qwen2",
+       "zimage",
+       "flux3"
+      ]
+     },
+     "trigger": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "size": {
+      "type": "integer"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "created": {
+      "type": "integer"
+     },
+     "url": {
+      "type": "string"
+     },
+     "config": {
+      "$ref": "#/components/schemas/TrainingConfig"
+     },
+     "dataset": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+     },
+     "nickname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Nonblank single-line display nickname; Unicode characters, not bytes. Control characters and line separators are rejected."
+     },
+     "step": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000,
+      "description": "Source training step. Legacy records omit this and represent config.steps (final)."
+     }
+    },
+    "required": [
+     "id",
+     "job_id",
+     "name",
+     "base",
+     "trigger",
+     "size",
+     "sha256",
+     "created",
+     "url",
+     "config",
+     "dataset"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingPreviewImage": {
+    "type": "object",
+    "properties": {
+     "prompt": {
+      "type": "string",
+      "description": "Worker-reported effective plain-text prompt. The worker owns exact case-insensitive trigger insertion. Backend provenance accepts only byte-exact frozen raw text or, when trigger is nonempty, \"<trigger>, \" plus raw text; no trimming, normalization or rewrites. Duplicate/multiline prompts are retained. The frontend pairs only exact effective prompt/seed/settings matches."
+     },
+     "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "(config.seed + prompt index) % 2147483648; unchanged across baseline/checkpoints."
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "url": {
+      "type": "string",
+      "description": "Same-origin PNG URL /api/training/runs/{job}/previews/{step}/{index}; never a storage path."
+     },
+     "lora_strength": {
+      "type": "number",
+      "description": "Only when the run sets preview_strengths: this image's LoRA strength (0 on the baseline)."
+     }
+    },
+    "required": [
+     "prompt",
+     "seed",
+     "sha256",
+     "url"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingPreview": {
+    "type": "object",
+    "properties": {
+     "step": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20000,
+      "description": "0 is the untrained baseline; positive steps are completed save intervals or the final checkpoint. Cancellation saves may omit previews."
+     },
+     "width": {
+      "type": "integer",
+      "enum": [
+       512,
+       768,
+       1024
+      ],
+      "description": "config.resolution (square)."
+     },
+     "height": {
+      "type": "integer",
+      "enum": [
+       512,
+       768,
+       1024
+      ]
+     },
+     "inference_steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "guidance_scale": {
+      "type": "number",
+      "const": 3
+     },
+     "lora_strength": {
+      "type": "number",
+      "enum": [
+       0,
+       1
+      ],
+      "description": "0 for baseline; 1 for checkpoint sets."
+     },
+     "images": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+       "$ref": "#/components/schemas/TrainingPreviewImage"
+      }
+     }
+    },
+    "required": [
+     "step",
+     "width",
+     "height",
+     "inference_steps",
+     "guidance_scale",
+     "lora_strength",
+     "images"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingNicknameUpdate": {
+    "type": "object",
+    "properties": {
+     "nickname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Nonblank single-line display nickname; Unicode characters, not bytes. Control characters and line separators are rejected."
+     }
+    },
+    "required": [
+     "nickname"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingCheckpoint": {
+    "type": "object",
+    "properties": {
+     "step": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000,
+      "description": "Actual completed step, at most the frozen config.steps; no save interval or preview requirement."
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Published adapter SHA256, not optimizer hash."
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 2147483648,
+      "description": "Adapter bytes."
+     },
+     "lora": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/TrainingLoRA"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "step",
+     "sha256",
+     "size",
+     "lora"
+    ],
+    "additionalProperties": false
+   },
+   "TrainingRunPage": {
+    "type": "object",
+    "properties": {
+     "runs": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+       "$ref": "#/components/schemas/Job"
+      }
+     },
+     "next_before": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Last returned ID, only when another page exists. Pass as before."
+     }
+    },
+    "required": [
+     "runs"
+    ],
+    "additionalProperties": false
+   },
+   "User": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "admin": {
+      "type": "boolean"
+     },
+     "disabled": {
+      "type": "boolean"
+     },
+     "created": {
+      "type": "integer",
+      "description": "Unix ms"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "admin",
+     "disabled",
+     "created"
+    ]
+   },
+   "APIKey": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "prefix": {
+      "type": "string",
+      "description": "The first 12 characters, to recognize the key"
+     },
+     "created": {
+      "type": "integer"
+     },
+     "last_used": {
+      "type": "integer",
+      "description": "Unix ms, updated at most once a minute"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "prefix",
+     "created"
+    ]
+   }
+  },
+  "responses": {
+   "Error": {
+    "description": "An error",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "apiKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "A personal API key (lab_…). Make one under Settings → API keys or POST /api/auth/keys."
+   },
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "lab_session",
+    "description": "Set by POST /api/auth/login."
+   }
+  }
+ }
+}

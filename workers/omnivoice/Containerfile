@@ -1,0 +1,5 @@
+FROM localhost/lab-worker-speech:latest
+
+RUN uv pip install --system omnivoice==0.2.1 transformers==5.3.0
+ENV HF_HUB_OFFLINE=1
+COPY omnivoice/adapter.py /worker/.

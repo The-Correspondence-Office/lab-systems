@@ -1,0 +1,9 @@
+# Development: the mock worker as a local process (no podman, no GPU).
+# labd -data /tmp/lab -workers deploy/workers.dev.toml
+# Paths are relative to this folder.
+
+[[worker]]
+name = "mock"
+command = ["python3", "../workers/mock/mock_worker.py"]
+env = ["PYTHONPATH=../workers/sdk"]
+port = 18100

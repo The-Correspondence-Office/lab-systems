@@ -1,0 +1,5 @@
+# Native ComfyUI nodes (MiniMax-H3-Image needs ComfyUI 0.45.0 or later); no model downloads or custom nodes.
+FROM localhost/lab-worker-comfy:latest
+COPY h3image/h3image_worker.py /worker/
+ENTRYPOINT ["python", "/worker/h3image_worker.py"]
+CMD ["serve"]

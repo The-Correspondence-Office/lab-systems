@@ -1,0 +1,54 @@
+{
+  "sources": {
+    "weights": {
+      "repo": "Comfy-Org/Krea-2",
+      "revision": "1171f4dc7e325bf3734586942e737872506c73e1"
+    },
+    "qwen3vl": {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct",
+      "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+    },
+    "qwen-image": {
+      "repo": "Qwen/Qwen-Image",
+      "revision": "75e0b4be04f60ec59a75f475837eced720f823b6"
+    }
+  },
+  "files": {
+    "qwen3vl/config.json": {
+      "size": 1505,
+      "sha256": "edac7703329133edfc53e46ac0081835144c99d7eebf28b71c732694d435224d"
+    },
+    "qwen3vl/tokenizer.json": {
+      "size": 7032403,
+      "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7"
+    },
+    "qwen3vl/tokenizer_config.json": {
+      "size": 10868,
+      "sha256": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399"
+    },
+    "qwen3vl/vocab.json": {
+      "size": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "qwen3vl/merges.txt": {
+      "size": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "qwen-image/vae/config.json": {
+      "size": 730,
+      "sha256": "e4e61b7553f930e9eabf8935f0a77e6d004cc3ee67a601a56ef03cc41ccada68"
+    },
+    "licenses/krea2-LICENSE": {
+      "size": 0,
+      "sha256": "<provisioned license SHA-256>"
+    },
+    "licenses/qwen3vl-LICENSE": {
+      "size": 0,
+      "sha256": "<provisioned license SHA-256>"
+    },
+    "licenses/qwen-image-LICENSE": {
+      "size": 0,
+      "sha256": "<provisioned license SHA-256>"
+    }
+  }
+}

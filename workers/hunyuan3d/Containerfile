@@ -1,0 +1,29 @@
+FROM localhost/lab-worker-speech:latest
+WORKDIR /opt/hy3d
+RUN git init -q && git fetch --depth=1 https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1.git 82920d643c0dc2f7bfd7255f45f62d386edfe60c && git checkout -q FETCH_HEAD && rm -rf .git
+ENV CUDA_HOME=/opt/cuda TORCH_CUDA_ARCH_LIST=8.9 MAX_JOBS=3
+RUN uv pip install --system --no-cache ninja pybind11==2.13.4 && mkdir -p $CUDA_HOME && \
+    curl -fsSL --retry 3 https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-12.8.93-archive.tar.xz | tar xJ --strip-components=1 -C $CUDA_HOME && \
+    curl -fsSL --retry 3 https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-12.8.90-archive.tar.xz | tar xJ --strip-components=1 -C $CUDA_HOME && \
+    for dir in /usr/local/lib/python3.11/site-packages/nvidia/*/include; do cp -rn "$dir/." $CUDA_HOME/include/; done && \
+    mkdir -p $CUDA_HOME/lib64 && ln -s /usr/local/lib/python3.11/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12 $CUDA_HOME/lib64/libcudart.so && \
+    uv pip install --system --no-build-isolation ./hy3dpaint/custom_rasterizer && \
+    cd hy3dpaint/DifferentiableRenderer && sh compile_mesh_painter.sh && rm -rf $CUDA_HOME
+RUN uv pip install --system --no-cache torch==2.8.0 torchvision==0.23.0 transformers==4.46.3 diffusers==0.30.0 accelerate==1.1.1 huggingface-hub==0.30.2 \
+    numpy==1.26.4 scipy==1.14.1 einops omegaconf torchdiffeq timm==1.0.15 opencv-python-headless==4.11.0.86 rembg==2.0.65 onnxruntime==1.21.0 \
+    trimesh==4.7.4 pymeshlab==2023.12.post3 xatlas fast-simplification pygltflib scikit-image matplotlib pytorch-lightning==1.9.5 torchmetrics==1.6.0
+RUN uv pip install --system --no-build-isolation --no-deps basicsr==1.4.2 realesrgan==0.3.0 && uv pip install --system addict lmdb requests pyyaml yapf && \
+    sed -i 's/torchvision.transforms.functional_tensor/torchvision.transforms.functional/' /usr/local/lib/python3.11/site-packages/basicsr/data/degradations.py
+ENV PYTHONPATH=/worker:/opt/hy3d/hy3dshape:/opt/hy3d/hy3dpaint U2NET_HOME=/models OMP_NUM_THREADS=8
+# Lab exports GLB with trimesh, not Blender. Keep paint local and use the requested seed.
+RUN sed -i '1i# Modified by Lab: local weights, paint seed, texture resizing and standalone GLB export.' hy3dpaint/DifferentiableRenderer/mesh_utils.py hy3dpaint/utils/multiview_utils.py hy3dpaint/textureGenPipeline.py && \
+    sed -i 's/len(enhance_images)/len(enhance_images["albedo"])/' hy3dpaint/textureGenPipeline.py && \
+    sed -i '/^import bpy$/d' hy3dpaint/DifferentiableRenderer/mesh_utils.py && \
+    sed -i '/model_path = huggingface_hub.snapshot_download(/,/^        )/c\        model_path = "/models"' hy3dpaint/utils/multiview_utils.py && \
+    sed -i 's/num_inference_steps=infer_steps_dict.*,$/num_inference_steps=int(os.getenv("PAINT_STEPS", 15)),/;s/guidance_scale=3.0,/guidance_scale=float(os.getenv("PAINT_GUIDANCE", 3.0)),/' hy3dpaint/utils/multiview_utils.py && \
+    sed -i 's/seed_everything(0)/seed_everything(int(os.getenv("PAINT_SEED", 0)))/;s/manual_seed(0)/manual_seed(int(os.getenv("PAINT_SEED", 0)))/' hy3dpaint/utils/multiview_utils.py
+RUN python -c 'from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline; import textureGenPipeline, rembg, realesrgan, custom_rasterizer'
+COPY sdk/labworker /worker/labworker
+COPY hunyuan3d/*.py /worker/
+ENTRYPOINT ["python", "/worker/worker.py"]
+CMD ["serve"]

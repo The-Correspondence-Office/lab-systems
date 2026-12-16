@@ -1,0 +1,14 @@
+FROM localhost/lab-worker-speech:latest
+RUN uv pip install --system --no-cache numpy==1.26.4 opencv-python-headless==4.10.0.84 \
+    scipy==1.13.1 scikit-image==0.24.0 onnx==1.16.1 onnxruntime==1.20.1 \
+    imageio==2.34.2 imageio-ffmpeg==0.5.1 pykalman==0.9.7 tyro==0.8.5 \
+    rich==13.7.1 pyyaml==6.0.1 requests tqdm
+WORKDIR /opt/liveportrait
+RUN curl -fsSL --retry 3 https://codeload.github.com/KwaiVGI/LivePortrait/tar.gz/9b294b3d0536135442ea73cb01e6cb3ca7029dd3 -o /tmp/lp.tar.gz && \
+    tar -xzf /tmp/lp.tar.gz --strip-components=1 --wildcards '*/inference.py' '*/LICENSE' '*/src/*' && \
+    rm /tmp/lp.tar.gz && ln -s /models pretrained_weights && python inference.py --help >/dev/null
+ENV IMAGEIO_FFMPEG_EXE=/usr/bin/ffmpeg OMP_NUM_THREADS=4
+COPY sdk/labworker /worker/labworker
+COPY liveportrait/worker.py liveportrait/weights.txt /worker/
+ENTRYPOINT ["python", "/worker/worker.py"]
+CMD ["serve"]

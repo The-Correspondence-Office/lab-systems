@@ -1,0 +1,51 @@
+# Python and editor state
+__pycache__/
+*.py[cod]
+*~
+*.swp
+.DS_Store
+
+# Local configuration and credentials
+.env
+.env.*
+*.env
+*.env.*
+
+# Model weights and large runtime artifacts
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.onnx
+*.mp4
+*.webm
+*.wav
+*.flac
+
+# Runtime data must remain outside the repository
+models/
+results/
+outputs/
+input/
+cache/
+user/
+custom_nodes/
+*.sqlite
+*.sqlite3
+*.db
+
+# Temporary build and test output
+.tmp/
+tmp/
+coverage/
+
+backend/labd-linux
+
+# Private host notes, local overrides, generated archives
+/ops/
+/.claude/
+/lab-source.tar.gz
+
+# Local reference image
+/nx1.png

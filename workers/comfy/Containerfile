@@ -1,0 +1,18 @@
+# Base image for ComfyUI workers: ComfyUI at a pinned commit, the worker SDK and the ComfyUI helper.
+# Builds on the local CUDA + torch image (localhost/comfyui:cuda13.0) that v1 also uses.
+FROM localhost/comfyui:cuda13.0
+# ComfyUI v0.46.3 for every ComfyUI worker; pin one worker apart only when it must stay behind.
+ARG COMFYUI_COMMIT=cab5f4e13b83c58482cd514afb22ca925e117638
+USER root
+WORKDIR /opt
+RUN rm -rf /opt/ComfyUI \
+ && git clone https://github.com/Comfy-Org/ComfyUI.git /opt/ComfyUI \
+ && cd /opt/ComfyUI \
+ && git checkout "${COMFYUI_COMMIT}" \
+ && rm -rf .git \
+ && python -m pip install -r requirements.txt
+COPY sdk/labworker /worker/labworker
+COPY comfy/labcomfy /worker/labcomfy
+ENV PYTHONPATH=/worker PYTHONUNBUFFERED=1
+WORKDIR /worker
+ENTRYPOINT []

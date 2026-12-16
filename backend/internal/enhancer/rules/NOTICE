@@ -1,0 +1,9 @@
+MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.
+
+MiniMax-H3-Image and its prompt expander instructions (MiniMax-H3-Image-PE) are licensed under the MiniMax-H3-Image Community License Agreement; the license is in MINIMAX-H3-IMAGE-COMMUNITY-LICENSE.txt. Lab ships its own H3 and H3 Image guidance.
+
+Krea 2 is licensed under the Krea 2 Community License Agreement. For more information, visit https://krea.ai/krea-2-licensing.
+
+The official Krea prompting document is retained with source revisions and licenses in this directory. shared.txt and qwen.txt are app-authored integration guidance and are not official upstream skills.
+
+MOSS Image's prompt-enhancer skill, layout reference and compiler are from OpenMOSS/MOSS-Image (Apache License 2.0). moss.txt is modified app-adapted guidance; ../moss.go is a modified Go port of the layout compiler. Source revision, hashes and adaptation details are in README.md; the license is in MOSS-IMAGE-LICENSE.txt.

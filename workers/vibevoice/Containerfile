@@ -1,0 +1,14 @@
+FROM localhost/lab-worker-speech:latest
+
+# Install only the inference dependencies, not the demos or training tools.
+RUN uv pip install --system transformers==4.51.3 accelerate==1.6.0 diffusers==0.34.0 librosa==0.11.0
+RUN git init -q /tmp/vibevoice && cd /tmp/vibevoice && \
+    git fetch --depth=1 https://github.com/vibevoice-community/VibeVoice.git 7ee64ab809760e08344ef7eca3ce056553152198 && \
+    git checkout -q FETCH_HEAD && \
+    uv pip install --system --no-deps . && \
+    cp demo/voices/*.wav /worker/ && \
+    cd / && rm -rf /tmp/vibevoice
+
+ENV HF_HUB_OFFLINE=1
+RUN python -c "from vibevoice.modular import VibeVoiceForConditionalGenerationInference; from vibevoice.processor import VibeVoiceProcessor"
+COPY speech/speech.py vibevoice/adapter.py /worker/
