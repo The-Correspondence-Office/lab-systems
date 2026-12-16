@@ -30,4 +30,8 @@ lab_dev=$(mktemp -d)
 
 From a reviewed Git checkout, `scripts/share-source.sh` creates `lab-source.tar.gz` from selected committed source paths, not the working directory or Git history. Inspect the archive before sharing. Keep private deployment notes in ignored `ops/` or outside the repository. Do not copy a live data directory, home directory or `.git` into a release.
 
-Model weights are separate downloads. Review each model and dependency license before use or redistribution. Third-party notices in `backend/internal/enhancer/rules/` apply to the corresponding material, not to the whole project.
+## License
+
+The original Lab Systems code is in the public domain under [the Unlicense](LICENSE).
+
+Third-party code, documentation, dependencies and separately downloaded model weights keep their own licenses. See the [third-party notices](backend/internal/enhancer/rules/NOTICE) and the individual worker guides.
