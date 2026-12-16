@@ -6,7 +6,7 @@ Lab is a local media studio for people and AI agents. Pick a model in the browse
 
 ![Lab Create showing a Christmas portrait of a woman in a red sweater holding a ginger kitten](docs/screenshots/create.webp)
 
-[Watch the Christmas greeting take shape (49 seconds, sound on)](docs/screenshots/christmas.mp4) · [Install on Linux](docs/setup.md) · [Read the API guide](backend/internal/api/docs/api.md)
+[Watch the Christmas greeting take shape (44 seconds, sound on)](docs/screenshots/christmas.mp4) · [Install on Linux](docs/setup.md) · [Read the API guide](backend/internal/api/docs/api.md)
 
 ## Why Lab?
 
