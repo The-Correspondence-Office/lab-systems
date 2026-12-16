@@ -7,4 +7,4 @@ extra=()
 if git cat-file -e HEAD:LICENSE 2>/dev/null; then extra+=(LICENSE); fi
 git archive --format=tar.gz --prefix=lab-systems/ --output="$output" 'HEAD^{tree}' -- \
   ${extra[@]+"${extra[@]}"} .gitignore README.md backend frontend workers deploy scripts dev/test \
-  docs/setup.md docs/krea2-training.md docs/moss-image.md docs/moss-training.md
+  docs/screenshots docs/setup.md docs/krea2-training.md docs/moss-image.md docs/moss-training.md
