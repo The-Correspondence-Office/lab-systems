@@ -18,7 +18,7 @@ Lab is a local media studio for people and AI agents. Pick a model in the browse
 | Interpolate frames, upscale video or sync lips | RIFE, FlashVSR+ Turbo, MuseTalk |
 | Generate speech, design a voice or clone one | Qwen3-TTS, VibeVoice, OmniVoice, VoxCPM2 |
 | Make music, covers and transcriptions | ACE Music v1 Flash, SheetSage2 |
-| Generate sound effects or separate stems | MMAudio, Demucs |
+| Generate sound effects or separate stems | MMAudio, Demucs, [DeFormer-M](workers/deformer/README.md) (noncommercial) |
 | Create textured meshes, reconstruct scenes or generate motion | Hunyuan3D 2.1, WorldMirror 2.0, Kimodo |
 | Train LoRAs and compare checkpoints | MOSS Image, Krea 2 RAW, Qwen Image, FLUX.3 Klein, Z-Image |
 

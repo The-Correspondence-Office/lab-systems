@@ -1,0 +1,8 @@
+FROM localhost/lab-worker-speech:latest
+
+RUN uv pip install --system --no-cache 'git+https://github.com/facebookresearch/DeFormer.git@5adac7a7b51dab825457565a207fcfaae3d838cd'
+RUN python -c 'from deformer import Separator, load_model'
+COPY sdk/labworker /worker/labworker
+COPY deformer/deformer_worker.py /worker/
+ENTRYPOINT ["python", "/worker/deformer_worker.py"]
+CMD ["serve"]

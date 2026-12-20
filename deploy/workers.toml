@@ -272,3 +272,10 @@ image = "localhost/lab-worker-musetalk:latest"
 port = 18132
 gpu = true
 mounts = ["/srv/ssd/lab/musetalk:/models:ro"]
+
+[[worker]]
+name = "deformer"
+image = "localhost/lab-worker-deformer:latest"
+port = 18136
+gpu = true
+mounts = ["/srv/ssd/lab/deformer:/models:ro"]

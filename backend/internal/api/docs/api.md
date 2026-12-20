@@ -137,6 +137,7 @@ Use `GET /media/{id}/{filename}` with the same credentials for an exact, case-se
 - `rife.interpolate`: send one `video`. Choose `factor` 2 or 4. Set `slow_motion: true` to keep the original frame rate and extend the duration.
 - `mmaudio.foley`: supply a `video` and a sound `prompt`. For text alone, use `mmaudio.sound`. Set `duration` to 1–10 seconds. Each job returns a separate WAV.
 - `demucs.separate`: send one audio or video `source`. Select `stem` (vocals, bass, drums or other) for the stem and remainder, or `all` for four WAV files.
+- `deformer.separate` (noncommercial): send one audio or video `source` up to 20 minutes long. Set `stem` to `all` for 12 WAV files, or choose `vocals` (default), `drums`, `bass`, `piano`, `ac_guitar`, `e_guitar`, `wind`, `pitched_perc`, `keys`, `sitar`, `sfx` or `strings` for the stem and the remaining mix.
 
 ## Speech from text
 
