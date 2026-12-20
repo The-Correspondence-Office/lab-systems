@@ -279,3 +279,10 @@ image = "localhost/lab-worker-deformer:latest"
 port = 18136
 gpu = true
 mounts = ["/srv/ssd/lab/deformer:/models:ro"]
+
+[[worker]]
+name = "tatami"
+image = "localhost/lab-worker-tatami:latest"
+port = 18137
+gpu = true
+mounts = ["/srv/ssd/lab/models:/opt/ComfyUI/models:ro"]

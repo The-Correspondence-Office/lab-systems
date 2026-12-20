@@ -9,7 +9,8 @@ run "backend" backend go test ./...
 run "worker sdk" workers/sdk python3 -m unittest test_labworker
 run "mock worker" workers/mock env PYTHONPATH=../sdk python3 -m unittest test_mock_worker
 run "comfy helper" workers/comfy env PYTHONPATH=.:../sdk python3 -m unittest test_labcomfy test_progress test_managed
-run "qwen worker" workers/qwen env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_qwen_workflow test_qwen_worker
+run "qwen worker" workers/qwen env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_qwen_workflow test_qwen_worker test_tileable
+run "Tatami worker" workers/tatami env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_tatami_worker
 run "h3 worker" workers/h3 env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_h3_workflow test_h3_worker
 run "krea worker" workers/krea env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_krea_worker
 run "moss worker" workers/moss env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_moss_worker

@@ -139,6 +139,26 @@ Use `GET /media/{id}/{filename}` with the same credentials for an exact, case-se
 - `demucs.separate`: send one audio or video `source`. Select `stem` (vocals, bass, drums or other) for the stem and remainder, or `all` for four WAV files.
 - `deformer.separate` (noncommercial): send one audio or video `source` up to 20 minutes long. Set `stem` to `all` for 12 WAV files, or choose `vocals` (default), `drums`, `bass`, `piano`, `ac_guitar`, `e_guitar`, `wind`, `pitched_perc`, `keys`, `sitar`, `sfx` or `strings` for the stem and the remaining mix.
 
+## From image to material
+
+1. Generate or upload a flat, evenly lit texture. For `qwen.tileable`, send one `images` entry. Use `axes: "xy"` to repair both seams or `x` or `y` for one direction. Check the repeated pattern before making maps.
+2. Send the result as `image` to `tatami.material`. Set `periodic: true` for a texture that already repeats on both axes. The PNG outputs are base color (0), normal (1), height (2), roughness (3) and ambient occlusion (4).
+3. Use a UV-mapped GLB and the maps with `meshwork.texture`. This example uses mesh item 42 and Tatami job 123. Height is for external displacement tools. The GLB keeps its original geometry.
+
+```json
+{
+  "kind": "meshwork.texture",
+  "params": {"material_index": -1},
+  "inputs": {
+    "mesh": [{"item": 42}],
+    "basecolor": [{"job": 123, "output": 0}],
+    "normal": [{"job": 123, "output": 1}],
+    "roughness": [{"job": 123, "output": 3}],
+    "ao": [{"job": 123, "output": 4}]
+  }
+}
+```
+
 ## Speech from text
 
 For expressive video dialogue, read the Qwen3-TTS task’s `prompt_guide`. `rules` includes shot timing and worked examples. Custom Voice and Voice Design also return `examples` with `title` and `instruction`. Copy an instruction without changing the spoken line. See the [official voice examples](https://github.com/QwenLM/Qwen3-TTS).
@@ -355,6 +375,7 @@ Outputs have the size of the source; videos run at most at 30 fps. If nothing ma
 | `POST /api/jobs/retry` | `{"jobs": [ID, ...]}` queues up to 64 finished generation jobs again as one batch. Answers `{"jobs": [new_id, ...]}`. |
 | `GET /api/items?media=&kind=&origin=&favorites=1&q=&before=&limit=` | The gallery, newest first. Filter by `media=image`, `video`, `audio`, `mesh` or `scene`. `origin` is `job` or `upload`. `q` keeps the results whose prompt contains that text. Answers `{"items", "next"}`; pass `next` as `before` for the next page. |
 | `GET /api/items/{id}` | One item, with the `job` that made it (its parameters and inputs). |
+| `GET /api/items/{id}/material.zip` | Use any Tatami map item ID to download all five PNGs. Returns 404 if a map is missing. |
 | `PUT /api/items/{id}/favorite` | `{"favorite": true}` or `false`. |
 | `DELETE /api/items/{id}` | Delete an item and its file. Returns 409 if an active job uses it or a saved character or dialogue scene references it. Remove the reference or take first. |
 | `POST /api/items/prune` | `{"through": ID}` deletes your results through that ID, except favorites, saved character images, meshes and voice references, and all saved dialogue takes (even unselected ones). Keeps uploads and inputs of active jobs and kept results. Do not use it without the user's consent. |
