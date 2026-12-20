@@ -119,6 +119,7 @@ async function applyMaps(doc, p) {
             mat[`set${slot}Texture`](map);
             mat[`get${slot}TextureInfo`]().setTexCoord(0).setExtension('KHR_texture_transform', null);
         }
+        mat.setExtension('KHR_materials_unlit', null);
         mat.setBaseColorFactor([1, 1, 1, 1]);
         if (maps.normal) mat.setNormalScale(1);
         if (maps.ao) mat.setOcclusionStrength(1);
@@ -163,6 +164,8 @@ async function run(input, output, kind, p) {
         throw Error('Expected a GLB with embedded resources. ' + err.message);
     }
     for (const name of model.json.extensionsUsed ?? []) {
+        if (kind === 'meshwork.texture' && name === 'KHR_materials_variants')
+            throw Error('Choose a single material variant before applying textures');
         if (!ALL_EXTENSIONS.some(ext => ext.EXTENSION_NAME === name) || /compression|primitive_restart/.test(name))
             throw Error(`Unsupported extension: ${name}`);
     }

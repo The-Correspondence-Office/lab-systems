@@ -19,7 +19,7 @@ def pixel(r, g, b):
             + chunk(b'IDAT', zlib.compress(bytes([0, r, g, b]))) + chunk(b'IEND', b''))
 
 
-def grid(bad=False, external=False, implicit=False, shared=False):
+def grid(bad=False, external=False, implicit=False, shared=False, unlit=False):
     points = [(x, y) for y in range(11) for x in range(11)]
     vertices = b''.join(struct.pack('<3f', x, y, 0) for x, y in points)
     uv = b''.join(struct.pack('<2f', x / 10, y / 10) for x, y in points)
@@ -40,6 +40,9 @@ def grid(bad=False, external=False, implicit=False, shared=False):
                  materials=[dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=.2))],
                  textures=[dict(source=0)], images=[dict(uri='other.png') if external else dict(bufferView=3, mimeType='image/png')],
                  nodes=[dict(mesh=0)], scenes=[dict(nodes=[0])], scene=0)
+    if unlit:
+        model['extensionsUsed'] = ['KHR_materials_unlit']
+        model['materials'][0]['extensions'] = {'KHR_materials_unlit': {}}
     if shared:
         primitives = model['meshes'][0]['primitives']
         primitives.append(dict(primitives[0], material=1, attributes=dict(POSITION=0)))
@@ -99,6 +102,13 @@ class Workshop(unittest.TestCase):
         self.assertEqual(rgb(pbr['metallicRoughnessTexture'])[1:], (71, 0))
         self.assertEqual(pbr.get('roughnessFactor', 1), 1)
         self.assertEqual(meta['outputs'][0]['triangles'], 200)
+
+    def test_texture_enables_lighting(self):
+        self.path.write_bytes(grid(unlit=True))
+        self.maps(basecolor=PNG, normal=PNG)
+        [data], _ = self.process('texture')
+        model = json.loads(data[20:20+struct.unpack_from('<I', data, 12)[0]])
+        self.assertNotIn('KHR_materials_unlit', model['materials'][0].get('extensions', {}))
 
     def test_texture_selected_material(self):
         self.path.write_bytes(grid(shared=True))
