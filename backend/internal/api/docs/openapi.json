@@ -1454,6 +1454,31 @@
     }
    }
   },
+  "/api/items/{id}/material.zip": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Item ID"
+    }
+   ],
+   "get": {
+    "summary": "Download all five maps from a Tatami result",
+    "operationId": "downloadMaterial",
+    "responses": {
+     "200": {
+      "description": "Material PNG files",
+      "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}
+     },
+     "404": {"description": "Item or complete material not found"}
+    }
+   }
+  },
   "/api/items/{id}/favorite": {
    "parameters": [
     {

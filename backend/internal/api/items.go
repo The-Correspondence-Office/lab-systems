@@ -22,6 +22,7 @@ func (s *Server) itemRoutes() {
 	s.mux.HandleFunc("POST /api/uploads", s.upload)
 	s.mux.HandleFunc("GET /api/items", s.listItems)
 	s.mux.HandleFunc("GET /api/items/{id}", s.getItem)
+	s.mux.HandleFunc("GET /api/items/{id}/material.zip", s.materialZip)
 	s.mux.HandleFunc("PUT /api/items/{id}/favorite", s.setFavorite)
 	s.mux.HandleFunc("DELETE /api/items/{id}", s.deleteItem)
 	s.mux.HandleFunc("POST /api/items/prune", s.prune)
