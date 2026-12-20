@@ -2,5 +2,6 @@
 FROM localhost/lab-worker-comfy:latest
 COPY moss/moss_worker.py /worker/
 COPY comfy/labcomfy/tileable.py /worker/labcomfy/
+COPY moss/tile_nodes.py /opt/ComfyUI/custom_nodes/lab_tile.py
 ENTRYPOINT ["python", "/worker/moss_worker.py"]
 CMD ["serve"]

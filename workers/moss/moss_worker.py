@@ -167,6 +167,19 @@ def build(p: dict, job_id: int, managed_root: Path = MANAGED_ROOT) -> tuple[dict
     else:
         workflow["10"] = {"class_type": "SkipLayerGuidanceDiTSimple", "inputs": {
             "model": source, "double_layers": "", "single_layers": "22", "start_percent": 0, "end_percent": 1}}
+    if p.get("tileable"):
+        axes = p.get("tile_axes", "xy")
+        tile = dict(axes=axes, percent=p.get("seam_percent", 12.5))
+        workflow["12"] = {"class_type": "LabTileLatent", "inputs": dict(tile, stage="repair", samples=["7", 0])}
+        workflow["13"] = {"class_type": "KSampler", "inputs": dict(
+            workflow["7"]["inputs"], latent_image=["12", 0], seed=p["seed"] ^ 1,
+            denoise=p.get("repair_strength", 1))}
+        workflow["14"] = {"class_type": "LabTileLatent", "inputs": dict(tile, stage="decode", samples=["13", 0])}
+        workflow["8"]["inputs"]["samples"] = ["14", 0]
+        workflow["15"] = {"class_type": "ImageCrop", "inputs": {
+            "image": ["8", 0], "width": p["width"], "height": p["height"],
+            "x": 64 if "x" in axes else 0, "y": 64 if "y" in axes else 0}}
+        workflow["9"]["inputs"]["images"] = ["15", 0]
     return workflow, {"effective_prompt": prompt, "model": p.get("model", "auto"), "model_file": model,
                       "loras": styles, "text_encoder": TEXT_ENCODER, "vae": VAE,
                       **({"trained_loras": managed_selections(p)} if "trained_loras" in p else {}),
@@ -210,6 +223,11 @@ PARAMS = {
             "allOf": [{"contains": {"properties": {"id": {"const": k}}, "required": ["id"]},
                        "minContains": 0, "maxContains": 1} for k in LORAS]},
         "trained_loras": managed.schema(),
+        "tileable": {"type": "boolean", "default": False,
+                     "description": "Run a second masked pass with the same prompt to join opposite edges."},
+        "tile_axes": labworker.choice({"xy": "Both", "x": "Left/right", "y": "Top/bottom"}, "xy"),
+        "seam_percent": {"type": "number", "minimum": 2, "maximum": 50, "default": 12.5},
+        "repair_strength": {"type": "number", "minimum": 0.1, "maximum": 1, "default": 1},
         "negative_prompt": {"type": "string", "maxLength": 16000, "default": ""},
         "width": {"type": "integer", "minimum": 512, "maximum": 2048, "multipleOf": 16, "default": 1024},
         "height": {"type": "integer", "minimum": 512, "maximum": 2048, "multipleOf": 16, "default": 1024},

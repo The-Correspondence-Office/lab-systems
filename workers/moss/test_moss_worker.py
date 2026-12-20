@@ -34,6 +34,14 @@ def assert_graph_links(test, graph):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_tileable_reuses_conditioning(self):
+        graph, _ = mw.build(params(tileable=True, negative_prompt='shadows'), 1)
+        first, repair = [n['inputs'] for n in graph.values() if n['class_type'] == 'KSampler']
+        for key in ('positive', 'negative', 'model', 'cfg', 'scheduler'):
+            self.assertEqual(first[key], repair[key])
+        self.assertNotEqual(first['seed'], repair['seed'])
+        self.assertNotIn('VAEEncode', {n['class_type'] for n in graph.values()})
+
     def test_native_graph_and_recommended_sampling(self):
         workflow, meta = mw.build(params(negative_prompt="blurry text"), 7)
         self.assertEqual("standard", meta["profile"])

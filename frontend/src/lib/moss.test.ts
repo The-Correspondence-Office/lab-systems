@@ -18,12 +18,12 @@ const kind: Kind = { ...manifest.kinds[0], worker: "moss", available: true };
 describe("MOSS manifest-backed form", () => {
   it("renders the generation controls with recommended defaults", () => {
     expect(kind.id).toBe("moss.t2i");
-    expect(defaults(kind.params)).toEqual({ prompt: "", model: "auto", profile: "standard", loras: [], trained_loras: [], negative_prompt: "", width: 1024, height: 1024, steps: 50, cfg: 3, seed: -1 });
+    expect(defaults(kind.params)).toEqual({ prompt: "", model: "auto", profile: "standard", loras: [], trained_loras: [], tileable: false, tile_axes: "xy", seam_percent: 12.5, repair_strength: 1, negative_prompt: "", width: 1024, height: 1024, steps: 50, cfg: 3, seed: -1 });
     const schema = generationSchema(kind, []);
     expect(schema.properties!.trained_loras.items!.properties!.id.oneOf).toEqual([]);
     expect(defaults(schema).trained_loras).toEqual([]);
     expect(fieldsOf(schema).map((f) => `${f.name}:${f.widget}`)).toEqual([
-      "prompt:prompt", "model:select", "profile:select", "loras:choices", "trained_loras:choices", "negative_prompt:text", "size:size", "steps:number", "cfg:number", "seed:seed",
+      "prompt:prompt", "model:select", "profile:select", "loras:choices", "trained_loras:choices", "tileable:check", "tile_axes:select", "seam_percent:number", "repair_strength:number", "negative_prompt:text", "size:size", "steps:number", "cfg:number", "seed:seed",
     ]);
   });
 
@@ -72,7 +72,7 @@ describe("MOSS manifest-backed form", () => {
     const draft = carried({ prompt, negative_prompt: "blur", steps: 8, cfg: 1 }, undefined, kind.params);
     expect(merge(kind.params, draft)).toMatchObject({ prompt, negative_prompt: "blur", steps: 50, cfg: 3 });
     expect(merge(kind.params, { prompt, negative_prompt: "blur", width: 1536, height: 1024, steps: 60, cfg: 5, seed: 42 }))
-      .toEqual({ prompt, model: "auto", profile: "standard", loras: [], trained_loras: [], negative_prompt: "blur", width: 1536, height: 1024, steps: 60, cfg: 5, seed: 42 });
+      .toEqual({ prompt, model: "auto", profile: "standard", loras: [], trained_loras: [], tileable: false, tile_axes: "xy", seam_percent: 12.5, repair_strength: 1, negative_prompt: "blur", width: 1536, height: 1024, steps: 60, cfg: 5, seed: 42 });
   });
 
   it("switches profiles using manifest rules without frontend model-specific logic", () => {

@@ -2,6 +2,12 @@
 
 The lab's `moss.t2i` kind runs **MOSS Image SFT** by default, with four optional [turbo LoRA profiles](https://civitai.red/models/3006599/moss-image-turbo-loras?modelVersionId=3414934), Moody MOSS Mix and Kromoss checkpoints, and three style LoRAs. Standard SFT uses the official Comfy-Org INT8 ConvRot diffusion model and Qwen3.5 9B text encoder, plus the FLUX.2 VAE. The Base turbo profiles use the matching Base checkpoint instead. Weights stay outside Git and the container image.
 
+## Tileable textures
+
+In Create, select MOSS Image and enable **Tileable** under Advanced. Describe the surface and lighting. For example: "Dense green grass, overhead photograph, even diffuse daylight, uniform scale, blades in sharp focus." Check the result in the 3×3 preview.
+
+Both passes use the same model, adapters and prompt. The second pass repairs the joins before decoding. This takes about twice the sampling time. `tile_axes` selects both directions (`xy`), left/right (`x`) or top/bottom (`y`). `seam_percent` sets the total band width as a percentage of each dimension, rounded to latent cells. `repair_strength` sets denoising strength. Try less than 1 to retain more original detail.
+
 ## Model setup on the test host
 
 Install the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), then download these three files into the existing shared models folder:
