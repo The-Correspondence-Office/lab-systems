@@ -1,5 +1,6 @@
 # Krea 2 worker. Checkpoints, LoRAs (loras/krea2), text encoder and VAE come from host mounts.
 FROM localhost/lab-worker-comfy:latest
 COPY krea/krea_worker.py /worker/
+COPY comfy/labcomfy/tileable.py /worker/labcomfy/
 ENTRYPOINT ["python", "/worker/krea_worker.py"]
 CMD ["serve"]

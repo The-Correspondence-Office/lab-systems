@@ -29,7 +29,7 @@ class ZImageWorkerTests(unittest.TestCase):
         path = Path(__file__).with_name("zimage_worker.py")
         manifest = json.loads(subprocess.check_output([sys.executable, str(path), "manifest"], timeout=10))
         self.assertEqual("zimage", manifest["worker"])
-        kind, = manifest["kinds"]
+        kind = manifest["kinds"][0]
         self.assertEqual(("zimage.t2i", "image", []), (kind["id"], kind["output"], kind["inputs"]))
         schema = kind["params"]
         self.assertEqual(["prompt"], schema["required"])
@@ -95,7 +95,7 @@ class ZImageWorkerTests(unittest.TestCase):
                 self.worker.validate(self.job())
             with path.open("r+b") as file:
                 file.truncate(size)
-        self.assertEqual({"zimage.t2i": None}, self.worker.available())
+        self.assertEqual({"zimage.t2i": None, "zimage.tileable": None}, self.worker.available())
         self.worker.validate(self.job())
 
     def test_invalid_params_do_not_submit_to_comfy(self):

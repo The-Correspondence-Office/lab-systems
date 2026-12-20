@@ -52,7 +52,9 @@ class TileTests(unittest.TestCase):
         graph, = self.comfy.workflows
         self.assertEqual(42, graph['6']['inputs']['seed'])
         self.assertIn('keep the grain', graph['4']['inputs']['prompt'])
-        self.assertEqual('mask', self.meta['control_type'])
+        latent = graph['6']['inputs']['latent_image']
+        self.assertEqual('VAEEncodeForInpaint', graph[latent[0]]['class_type'])
+        self.assertNotIn('images.image_1', graph['4']['inputs'])
         target, mask = self.comfy.staged
         self.assertEqual(123, target.getpixel((224, 192))[0])
         self.assertEqual(234, target.getpixel((63, 64))[0])

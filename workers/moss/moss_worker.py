@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import labcomfy
-from labcomfy import managed
+from labcomfy import managed, tileable
 import labworker
 
 MODEL = "moss_image_sft_int8_convrot.safetensors"
@@ -244,7 +244,8 @@ PARAMS = {
 class MossWorker:
     name = "moss"
     kinds = [{"id": "moss.t2i", "title": "MOSS Image · text to image", "form": "moss", "output": "image", "enhance": "moss",
-              "max_runtime_s": 3600, "params": PARAMS, "inputs": []}]
+              "max_runtime_s": 3600, "params": PARAMS, "inputs": []},
+             tileable.kind(name, "MOSS Image", PARAMS["properties"]["seed"], runtime=3600)]
 
     def __init__(self, comfy, models_dir: Path, managed_root: Path | None = None):
         self.comfy = comfy
@@ -259,9 +260,14 @@ class MossWorker:
 
     def available(self):
         missing = self._missing()
-        return {"moss.t2i": labcomfy.missing_text(missing) if missing else None}
+        return {k["id"]: labcomfy.missing_text(missing) if missing else None for k in self.kinds}
 
     def validate(self, job):
+        if job.kind.endswith('.tileable'):
+            tileable.source(job)
+            if reason := self.available()[job.kind]:
+                raise ValueError(reason)
+            return
         check(job.params)
         managed_loras(job.params, self.managed_root)
         missing = self._missing(files_for(job.params))
@@ -270,6 +276,8 @@ class MossWorker:
 
     def run(self, job, progress):
         try:
+            if job.kind.endswith('.tileable'):
+                return tileable.run(self.comfy, job, progress, build, PARAMS)
             workflow, meta = build(job.params, job.id, self.managed_root)
         except ValueError as exc:
             raise labworker.JobError(str(exc)) from None

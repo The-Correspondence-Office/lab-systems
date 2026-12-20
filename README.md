@@ -14,7 +14,7 @@ Lab is a local media studio for people and AI agents. Pick a model in the browse
 | --- | --- |
 | Generate images | Z-Image Turbo, Qwen Image, FLUX.3 Klein, Krea 2, MOSS Image |
 | Edit images and isolate subjects | Qwen Image Edit, SAM 3 |
-| Make tileable textures and apply PBR maps to a mesh | Qwen Image, [Tatami](workers/tatami/README.md), Mesh tools |
+| Make tileable textures and apply PBR maps to a mesh | Qwen Image, Krea 2, MOSS Image, Z-Image Turbo, [Tatami](workers/tatami/README.md), Mesh tools |
 | Generate video from text, images or references | MiniMax H3 |
 | Interpolate frames, upscale video or sync lips | RIFE, FlashVSR+ Turbo, MuseTalk |
 | Generate speech, design a voice or clone one | Qwen3-TTS, VibeVoice, OmniVoice, VoxCPM2 |

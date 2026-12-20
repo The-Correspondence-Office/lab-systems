@@ -128,7 +128,7 @@ class WorkflowTests(unittest.TestCase):
 
 class SizePresetTests(unittest.TestCase):
     def test_manifest_offers_every_requested_aspect_and_area(self):
-        [kind] = labworker.manifest(mw.MossWorker)["kinds"]
+        kind = labworker.manifest(mw.MossWorker)["kinds"][0]
         sizes = kind["params"].get("x-sizes", [])
         labels = [f"{aspect} · {mp} MP" for mp in (0.5, 1, 2)
                   for aspect in ("1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16")]
@@ -163,7 +163,7 @@ class SizePresetTests(unittest.TestCase):
 
 class SelectionTests(unittest.TestCase):
     def test_manifest_standard_only_models_keep_their_sampling_defaults(self):
-        [kind] = labworker.manifest(mw.MossWorker)['kinds']
+        kind = labworker.manifest(mw.MossWorker)['kinds'][0]
         for model, steps in (('base', 50), ('moody-moss-v1', 25)):
             for profile in ('standard', 'dmd2-8step'):
                 with self.subTest(model=model, profile=profile):
@@ -395,7 +395,7 @@ class WorkerTests(unittest.TestCase):
     def test_manifest(self):
         manifest = labworker.manifest(self.worker)
         self.assertEqual("moss", manifest["worker"])
-        [kind] = manifest["kinds"]
+        kind = manifest["kinds"][0]
         self.assertEqual("moss.t2i", kind["id"])
         self.assertEqual("image", kind["output"])
         self.assertEqual([], kind["inputs"], "MOSS has no image editing or reference inputs")
@@ -412,7 +412,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_availability_and_partial_downloads(self):
         self.assertTrue(self.worker.ready())
-        self.assertEqual({"moss.t2i": None}, self.worker.available())
+        self.assertEqual({"moss.t2i": None, "moss.tileable": None}, self.worker.available())
         for name in mw.STANDARD_FILES:
             path = self.models / mw.folder(name) / name
             size = path.stat().st_size
@@ -427,7 +427,7 @@ class WorkerTests(unittest.TestCase):
         self.assertIn(mw.VAE, self.worker.available()["moss.t2i"])
 
     def test_turbo_assets_are_optional_until_selected(self):
-        self.assertEqual({"moss.t2i": None}, self.worker.available())
+        self.assertEqual({"moss.t2i": None, "moss.tileable": None}, self.worker.available())
         self.worker.validate(labworker.Job(1, "moss.t2i", params(), {}, self.models))
         for profile, model, adapter, steps in (
             ("sft-4step", mw.MODEL, "moss/moss_image_sft_4step_v2.0.safetensors", 4),
@@ -459,10 +459,10 @@ class WorkerTests(unittest.TestCase):
                 with base.open("wb") as f:
                     f.truncate(mw.SIZES[model])
             self.worker.validate(job)
-            self.assertEqual({"moss.t2i": None}, self.worker.available())
+            self.assertEqual({"moss.t2i": None, "moss.tileable": None}, self.worker.available())
 
     def test_custom_assets_are_optional_and_only_selected_files_are_required(self):
-        self.assertEqual({"moss.t2i": None}, self.worker.available())
+        self.assertEqual({"moss.t2i": None, "moss.tileable": None}, self.worker.available())
         for model, checkpoint, size in (
             ("moody-moss-v1", "Moody-Moss-Mix-V1-25STEPS-CFG3_00001__clean-int8_convrot.safetensors", 5088901904),
             ("kromoss-v1", "kromoss_int8_convrot.safetensors", 5413725960),

@@ -100,12 +100,12 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(256 <= min(size["width"], size["height"]) and max(size["width"], size["height"]) <= 2048, size)
 
     def test_manifest_and_availability(self):
-        [kind] = kw.KreaWorker.kinds
+        kind = kw.KreaWorker.kinds[0]
         self.assertEqual("krea.t2i", kind["id"])
         self.assertEqual("krea", kind["enhance"])
         choices = kind["params"]["properties"]["loras"]["items"]["properties"]["id"]["oneOf"]
         self.assertEqual({"const": "crt", "title": "CRT Vaporwave", "description": kw.LORAS["crt"]["description"], "default": 0.8}, choices[1])
-        self.assertEqual({"krea.t2i": None}, self.worker.available())
+        self.assertEqual({"krea.t2i": None, "krea.tileable": None}, self.worker.available())
         (self.models / "vae" / kw.VAE).unlink()
         self.assertIn(kw.VAE, self.worker.available()["krea.t2i"])
 
@@ -115,7 +115,7 @@ class WorkerTests(unittest.TestCase):
             path = self.models / kw.folder(checkpoint) / checkpoint
             job = labworker.Job(4, "krea.t2i", params(model=key), {}, self.models)
             path.unlink()
-            self.assertEqual({"krea.t2i": None}, self.worker.available())
+            self.assertEqual({"krea.t2i": None, "krea.tileable": None}, self.worker.available())
             with self.subTest(model=key), self.assertRaisesRegex(ValueError, checkpoint):
                 self.worker.validate(job)
             for delta in (-1, 0):
@@ -129,7 +129,7 @@ class WorkerTests(unittest.TestCase):
         for key, spec in kw.MODELS.items():
             if key not in kw.OFFICIAL_MODELS:
                 (self.models / kw.folder(spec["file"]) / spec["file"]).unlink()
-        self.assertEqual({"krea.t2i": None}, self.worker.available(), "an official checkpoint alone is sufficient")
+        self.assertEqual({"krea.t2i": None, "krea.tileable": None}, self.worker.available(), "an official checkpoint alone is sufficient")
 
     def test_validate_and_run_raw_with_omitted_sampling_defaults(self):
         p = {"prompt": "a neon street", "model": "krea2-raw", "seed": 5}

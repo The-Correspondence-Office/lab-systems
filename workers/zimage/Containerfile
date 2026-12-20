@@ -2,5 +2,6 @@
 # Model weights come from host mounts; no custom nodes are required.
 FROM localhost/lab-worker-comfy:latest
 COPY zimage/zimage_worker.py /worker/
+COPY comfy/labcomfy/tileable.py /worker/labcomfy/
 ENTRYPOINT ["python", "/worker/zimage_worker.py"]
 CMD ["serve"]

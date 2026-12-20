@@ -8,7 +8,7 @@ import labworker
 from labcomfy import managed
 import classic_upscale as cu
 import qwen_workflow as qw
-import tileable
+from labcomfy import tileable
 
 COMMON = {
     "prompt": {"type": "string", "minLength": 1, "maxLength": 12000},
@@ -97,20 +97,7 @@ class QwenWorker:
              {"type": "object", "additionalProperties": False, "required": [],
               "properties": CLASSIC},
              [{"field": "images", "media": ["image"], "min": 1, "max": 1}], enhance=None),
-        kind("qwen.tileable", "Make tileable",
-             {"type": "object", "additionalProperties": False, "required": [],
-              "properties": {
-                  "axes": labworker.choice({"xy": "Both", "x": "Left/right", "y": "Top/bottom"}, "xy"),
-                  "width": {"type": "integer", "minimum": 8, "maximum": 1024, "multipleOf": 2, "default": 64,
-                            "description": "Total seam width in pixels, including feather. Use an even number."},
-                  "feather": {"type": "integer", "minimum": 0, "maximum": 512, "default": 16,
-                              "description": "Fade inside each side of the band. At most half the width."},
-                  "prompt": {"type": "string", "maxLength": 12000, "default": ""},
-                  "strength": {"type": "number", "minimum": 0, "maximum": 1, "default": 1,
-                               "description": "Opacity of the Qwen repair."},
-                  "seed": COMMON["seed"],
-              }},
-             [{"field": "images", "media": ["image"], "min": 1, "max": 1}], enhance=None),
+        tileable.kind(name, "Qwen", COMMON["seed"]),
     ]
 
     def __init__(self, comfy, models_dir: Path):
@@ -177,7 +164,11 @@ class QwenWorker:
         mode = job.kind.split(".", 1)[1]
         if mode == "tileable":
             try:
-                return tileable.run(self.comfy, job, progress, self._tile_model())
+                def build(params, job_id):
+                    params.update(model=self._tile_model(), profile='standard', scheduler='simple', steps=40,
+                                  cfg=1, negative_prompt='', transparent=False)
+                    return qw.build('t2i', params, [], None, job_id)
+                return tileable.run(self.comfy, job, progress, build)
             except ValueError as exc:
                 raise labworker.JobError(str(exc)) from None
         entries = job.inputs.get("images", []) + job.inputs.get("screenshots", [])

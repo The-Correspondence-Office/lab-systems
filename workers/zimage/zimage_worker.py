@@ -5,7 +5,7 @@ from pathlib import Path
 
 import labcomfy
 import labworker
-from labcomfy import managed
+from labcomfy import managed, tileable
 
 MODEL = "z_image_turbo_bf16.safetensors"
 TEXT_ENCODER = "qwen_3_4b.safetensors"
@@ -77,7 +77,8 @@ def build(p: dict, job_id: int, managed_root: Path = managed.ROOT) -> tuple[dict
 class ZImageWorker:
     name = "zimage"
     kinds = [{"id": "zimage.t2i", "title": "Z-Image Turbo · text to image", "form": "zimage", "output": "image",
-              "max_runtime_s": 1800, "params": PARAMS, "inputs": []}]
+              "max_runtime_s": 1800, "params": PARAMS, "inputs": []},
+             tileable.kind(name, "Z-Image Turbo", PARAMS["properties"]["seed"])]
 
     def __init__(self, comfy, models_dir: Path):
         self.comfy = comfy
@@ -91,9 +92,14 @@ class ZImageWorker:
 
     def available(self):
         missing = self._missing()
-        return {"zimage.t2i": labcomfy.missing_text(missing) if missing else None}
+        return {k["id"]: labcomfy.missing_text(missing) if missing else None for k in self.kinds}
 
     def validate(self, job):
+        if job.kind.endswith('.tileable'):
+            tileable.source(job)
+            if reason := self.available()[job.kind]:
+                raise ValueError(reason)
+            return
         check(job.params)
         missing = self._missing()
         if missing:
@@ -101,6 +107,8 @@ class ZImageWorker:
 
     def run(self, job, progress):
         try:
+            if job.kind.endswith('.tileable'):
+                return tileable.run(self.comfy, job, progress, build, PARAMS)
             graph, meta = build(job.params, job.id)
         except ValueError as exc:
             raise labworker.JobError(str(exc)) from None

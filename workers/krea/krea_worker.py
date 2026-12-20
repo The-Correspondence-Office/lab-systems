@@ -9,7 +9,7 @@ from pathlib import Path
 
 import labcomfy
 import labworker
-from labcomfy import managed
+from labcomfy import managed, tileable
 
 TEXT_ENCODER = "qwen3vl_4b_fp8_scaled.safetensors"  # Comfy-Org/Krea-2, text_encoders/
 VAE = "qwen_image_vae.safetensors"
@@ -221,7 +221,8 @@ PARAMS = {
 class KreaWorker:
     name = "krea"
     kinds = [{"id": "krea.t2i", "title": "Krea 2 · text to image", "form": "krea", "output": "image",
-              "max_runtime_s": 900, "enhance": "krea", "params": PARAMS, "inputs": []}]
+              "max_runtime_s": 900, "enhance": "krea", "params": PARAMS, "inputs": []},
+             tileable.kind(name, "Krea 2", PARAMS["properties"]["seed"])]
 
     def __init__(self, comfy, models_dir: Path, managed_root: Path | None = None):
         self.comfy = comfy
@@ -238,10 +239,14 @@ class KreaWorker:
         missing = self._missing([TEXT_ENCODER, VAE])
         if not missing and len(self._missing(m["file"] for m in MODELS.values())) == len(MODELS):
             missing = ["every Krea 2 checkpoint"]
-        return {"krea.t2i": labcomfy.missing_text(missing) if missing else None}
+        return {k["id"]: labcomfy.missing_text(missing) if missing else None for k in self.kinds}
 
     def validate(self, job):
-        """Fails fast, before labd waits for a model load: rules, then the files this job uses."""
+        if job.kind.endswith('.tileable'):
+            tileable.source(job)
+            if reason := self.available()[job.kind]:
+                raise ValueError(reason)
+            return
         p = model_params(job.params)
         check(p)
         managed_loras(p, self.managed_root)
@@ -252,6 +257,10 @@ class KreaWorker:
 
     def run(self, job, progress):
         try:
+            if job.kind.endswith('.tileable'):
+                default = PARAMS['properties']['model']['default']
+                model = next(m for m in [default, *MODELS] if not self._missing([MODELS[m]['file']]))
+                return tileable.run(self.comfy, job, progress, lambda p, jid: build(dict(p, model=model), jid))
             workflow, meta = build(job.params, job.id, self.managed_root)
         except ValueError as exc:
             raise labworker.JobError(str(exc)) from None

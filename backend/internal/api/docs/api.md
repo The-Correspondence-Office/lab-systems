@@ -141,7 +141,7 @@ Use `GET /media/{id}/{filename}` with the same credentials for an exact, case-se
 
 ## From image to material
 
-1. Generate or upload a flat, evenly lit texture. For `qwen.tileable`, send one `images` entry. Use `axes: "xy"` to repair both seams or `x` or `y` for one direction. Check the repeated pattern before making maps.
+1. Generate or upload a flat, evenly lit texture. For `qwen.tileable`, `moss.tileable`, `krea.tileable` or `zimage.tileable`, send one `images` entry. The sampler fills the masked seams with new texture. Use `prompt` to describe the surface. Use `axes: "xy"` to repair both seams or `x` or `y` for one direction. Check the repeated pattern before making maps.
 2. Send the result as `image` to `tatami.material`. Set `periodic: true` for a texture that already repeats on both axes. The PNG outputs are base color (0), normal (1), height (2), roughness (3) and ambient occlusion (4).
 3. Use a UV-mapped GLB and the maps with `meshwork.texture`. This example uses mesh item 42 and Tatami job 123. Height is for external displacement tools. The GLB keeps its original geometry.
 
