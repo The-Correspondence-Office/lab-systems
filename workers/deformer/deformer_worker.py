@@ -20,7 +20,20 @@ class DeFormer(StemWorker):
 
     def load_model(self, path):
         from deformer import Separator, load_model
-        return Separator(load_model(path, device='cuda'))
+        import torch
+
+        class BatchedFusion(torch.nn.Module):
+            # Fusion operates on each stem independently. All 12 at once exceed 24 GB.
+            def __init__(self, layer):
+                super().__init__()
+                self.layer = layer
+
+            def forward(self, x, skip):
+                return torch.cat([self.layer(a, b) for a, b in zip(x.split(3), skip.split(3))])
+
+        model = load_model(path, device='cuda')
+        model.fusions = torch.nn.ModuleList(BatchedFusion(layer) for layer in model.fusions)
+        return Separator(model)
 
     def separate(self, separator, mix, job, progress):
         total = len(separator._window_starts(mix.shape[-1]))
