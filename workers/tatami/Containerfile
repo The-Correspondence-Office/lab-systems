@@ -5,7 +5,8 @@ RUN rm -rf /opt/ComfyUI && git init /opt/ComfyUI \
  && cd /opt/ComfyUI \
  && git fetch --depth 1 https://github.com/Comfy-Org/ComfyUI.git "${COMFYUI_COMMIT}" \
  && git checkout FETCH_HEAD && rm -rf .git \
- && python -m pip install --no-cache-dir -c /opt/torch-constraints.txt -r requirements.txt \
+ && python -m pip freeze | grep -E '^(torch|torchvision|torchaudio)==' > /tmp/tatami-torch.txt \
+ && python -m pip install --no-cache-dir -c /tmp/tatami-torch.txt -r requirements.txt \
  && python -m pip check
 COPY tatami/tatami_worker.py /worker/
 ENTRYPOINT ["python", "/worker/tatami_worker.py"]
