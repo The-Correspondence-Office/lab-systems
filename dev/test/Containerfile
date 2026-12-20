@@ -6,7 +6,7 @@ FROM docker.io/library/python:3.12-slim-bookworm
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir Pillow av
+RUN pip install --no-cache-dir Pillow av numpy
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=go /usr/local/go /usr/local/go
 # The checkout is mounted read-only; Go keeps its caches outside it.

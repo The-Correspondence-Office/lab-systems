@@ -286,3 +286,9 @@ image = "localhost/lab-worker-tatami:latest"
 port = 18137
 gpu = true
 mounts = ["/srv/ssd/lab/models:/opt/ComfyUI/models:ro"]
+
+[[worker]]
+name = "texture"
+image = "localhost/lab-worker-texture:latest"
+port = 18138
+gpu = false
