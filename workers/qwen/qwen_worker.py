@@ -1,4 +1,4 @@
-"""The Qwen Image 2.1 worker: text to image, edit with references, new canvas and upscale."""
+"""The Qwen Image 2.1 worker: text to image, edit with references, new canvas, upscale and tile repair."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,6 +8,7 @@ import labworker
 from labcomfy import managed
 import classic_upscale as cu
 import qwen_workflow as qw
+import tileable
 
 COMMON = {
     "prompt": {"type": "string", "minLength": 1, "maxLength": 12000},
@@ -96,6 +97,20 @@ class QwenWorker:
              {"type": "object", "additionalProperties": False, "required": [],
               "properties": CLASSIC},
              [{"field": "images", "media": ["image"], "min": 1, "max": 1}], enhance=None),
+        kind("qwen.tileable", "Make tileable",
+             {"type": "object", "additionalProperties": False, "required": [],
+              "properties": {
+                  "axes": labworker.choice({"xy": "Both", "x": "Left/right", "y": "Top/bottom"}, "xy"),
+                  "width": {"type": "integer", "minimum": 8, "maximum": 1024, "multipleOf": 2, "default": 64,
+                            "description": "Total seam width in pixels, including feather. Use an even number."},
+                  "feather": {"type": "integer", "minimum": 0, "maximum": 512, "default": 16,
+                              "description": "Fade inside each side of the band. At most half the width."},
+                  "prompt": {"type": "string", "maxLength": 12000, "default": ""},
+                  "strength": {"type": "number", "minimum": 0, "maximum": 1, "default": 1,
+                               "description": "Opacity of the Qwen repair."},
+                  "seed": COMMON["seed"],
+              }},
+             [{"field": "images", "media": ["image"], "min": 1, "max": 1}], enhance=None),
     ]
 
     def __init__(self, comfy, models_dir: Path):
@@ -134,6 +149,9 @@ class QwenWorker:
         return {k["id"]: (classic_reason if k["id"] == "qwen.upscale-classic" else reason)
                 for k in self.kinds}
 
+    def _tile_model(self):
+        return qw.RED if self._missing(qw.OFFICIAL) else qw.OFFICIAL
+
     def validate(self, job):
         """Fails fast, before labd waits for a model load: settings rules, then installed files."""
         p = job.params
@@ -143,6 +161,12 @@ class QwenWorker:
             except ValueError as exc:
                 raise ValueError(str(exc)) from None
             return
+        if job.kind == "qwen.tileable":
+            tileable.source(job)
+            problem = self._problem(self._tile_model(), "standard")
+            if problem:
+                raise ValueError(problem)
+            return
         qw.check_profile(p)
         self._trained(p)
         problem = self._problem(p["model"], p["profile"])
@@ -151,6 +175,11 @@ class QwenWorker:
 
     def run(self, job, progress):
         mode = job.kind.split(".", 1)[1]
+        if mode == "tileable":
+            try:
+                return tileable.run(self.comfy, job, progress, self._tile_model())
+            except ValueError as exc:
+                raise labworker.JobError(str(exc)) from None
         entries = job.inputs.get("images", []) + job.inputs.get("screenshots", [])
         source = job.inputs.get("annotation_source", [])
         refs = [qw.Ref(self.comfy.input_name(job, e["path"]), e["path"], e.get("role")) for e in entries]

@@ -69,9 +69,9 @@ class QwenWorkerTests(unittest.TestCase):
 
     def test_manifest_schemas_are_complete(self):
         ids = [k["id"] for k in QwenWorker.kinds]
-        self.assertEqual(["qwen.t2i", "qwen.edit", "qwen.canvas", "qwen.upscale", "qwen.upscale-classic"], ids)
+        self.assertEqual(["qwen.t2i", "qwen.edit", "qwen.canvas", "qwen.upscale", "qwen.upscale-classic", "qwen.tileable"], ids)
         for kind in QwenWorker.kinds:
-            if kind["id"] == "qwen.upscale-classic":
+            if kind["id"] in ("qwen.upscale-classic", "qwen.tileable"):
                 continue
             self.assertEqual(40, kind["params"]["properties"]["steps"]["default"])
 
@@ -132,14 +132,14 @@ class QwenWorkerTests(unittest.TestCase):
     def test_schemas_carry_the_turbo_rule(self):
         # labd applies it (draft 2020-12 if/then); see backend/internal/kinds TestIfThenRules.
         for kind in QwenWorker.kinds:
-            if kind["id"] == "qwen.upscale-classic":  # pixel models, no sampling settings
+            if kind["id"] in ("qwen.upscale-classic", "qwen.tileable"):  # no profile choice
                 continue
             rule = next(r for r in kind["params"]["allOf"] if r["if"]["properties"]["profile"] != {"const": "standard"})
             self.assertEqual({"enum": list(qw.TURBO)}, rule["if"]["properties"]["profile"])
             self.assertEqual({"const": 6}, rule["then"]["properties"]["steps"])
 
     def test_availability_follows_files_and_nodes(self):
-        self.assertEqual({"qwen.t2i": None, "qwen.edit": None, "qwen.canvas": None, "qwen.upscale": None,
+        self.assertEqual({"qwen.t2i": None, "qwen.edit": None, "qwen.canvas": None, "qwen.upscale": None, "qwen.tileable": None,
                           "qwen.upscale-classic": self.worker.available()["qwen.upscale-classic"]},
                          self.worker.available())
         self.assertIn("missing", self.worker.available()["qwen.upscale-classic"])

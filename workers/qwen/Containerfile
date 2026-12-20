@@ -1,5 +1,5 @@
 # Qwen Image 2.1 worker. Models and custom nodes come from host mounts (deploy/workers.toml).
 FROM localhost/lab-worker-comfy:latest
-COPY qwen/qwen_workflow.py qwen/qwen_worker.py qwen/classic_upscale.py /worker/
+COPY qwen/qwen_workflow.py qwen/qwen_worker.py qwen/classic_upscale.py qwen/tileable.py /worker/
 ENTRYPOINT ["python", "/worker/qwen_worker.py"]
 CMD ["serve"]
