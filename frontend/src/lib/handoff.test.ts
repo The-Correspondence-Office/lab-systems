@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addInputs, linkedDraft, reuseDraft, targetsFor } from "./handoff";
+import { addInputs, materialDraft, linkedDraft, reuseDraft, targetsFor } from "./handoff";
 import type { Kind } from "./types";
 
 const kind = (id: string, inputs: Kind["inputs"], available = true): Kind => ({
@@ -75,4 +75,12 @@ it("only offers reconstruction for one 4DAnyone views result", () => {
   for (const source of ["worldmirror.video", "fdanyone.reconstruct", undefined]) {
     expect(targetsFor(kinds, [{ media: "scene", kind: source }])).toEqual([]);
   }
+});
+
+it("selects Tatami maps by output number, even if the height map is gone", () => {
+  const maps = [4, 3, 1, 0].map(output => ({ id: output + 10, output }));
+  expect(materialDraft(maps)?.inputs).toEqual({
+    basecolor: [{ item: 10 }], normal: [{ item: 11 }], roughness: [{ item: 13 }], ao: [{ item: 14 }],
+  });
+  expect(materialDraft(maps.slice(1))).toBeUndefined();
 });

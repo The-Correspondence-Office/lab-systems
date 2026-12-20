@@ -50,3 +50,14 @@ export function reuseDraft(job: Job) {
   }
   return { kind: job.kind, params: job.params, inputs };
 }
+
+/** glTF uses the Tatami maps except height. Keep the mesh slot free. */
+export function materialDraft(outputs: { id: number; output: number }[]) {
+  const inputs: Record<string, JobInput[]> = {};
+  for (const [field, index] of Object.entries({ basecolor: 0, normal: 1, roughness: 3, ao: 4 })) {
+    const map = outputs.find(o => o.output === index);
+    if (!map) return;
+    inputs[field] = [{ item: map.id }];
+  }
+  return { kind: "meshwork.texture", inputs };
+}

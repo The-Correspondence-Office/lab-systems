@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import ResultInput from "./ResultInput.svelte";
   import MeshReport from "./MeshReport.svelte";
   import { lab } from "../lib/lab.svelte";
-  import { reuseDraft, targetsFor, type Target } from "../lib/handoff";
+  import { materialDraft, reuseDraft, targetsFor, type Target } from "../lib/handoff";
   import { labelOf, shown } from "../lib/form";
   import type { Item, Job } from "../lib/types";
 
@@ -54,6 +54,19 @@
 
   function use(t: Target) {
     lab.compose({ kind: t.kind.id, inputs: { [t.field]: [{ item: item.id }] } });
+    oncompose?.();
+  }
+
+  const materialRequest = new AbortController();
+  onDestroy(() => materialRequest.abort());
+  async function applyMaterial() {
+    const id = item.job_id;
+    if (!id) return;
+    const result = await lab.try(() => lab.api.job(id, materialRequest.signal));
+    if (!result || materialRequest.signal.aborted || id !== item.job_id) return;
+    const draft = materialDraft(result.outputs);
+    if (!draft) return lab.say("A material map is missing.");
+    lab.compose(draft);
     oncompose?.();
   }
 
@@ -109,6 +122,9 @@
   {#if targets.length}
     <div class="block">
       <h3>Use as input</h3>
+      {#if item.kind === "tatami.material" && lab.kind("meshwork.texture")?.available}
+        <button class="btn target" onclick={applyMaterial}>Apply material to mesh</button>
+      {/if}
       {#each targets as t}
         <button class="btn target" disabled={!t.kind.available} title={t.kind.reason ?? ""} onclick={() => use(t)}>{t.kind.title} · {t.field.replaceAll("_", " ")}</button>
       {/each}
