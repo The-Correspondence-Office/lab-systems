@@ -15,9 +15,17 @@ def number(default, low, high, description):
             'minimum': low, 'maximum': high, 'description': description}
 
 
+MAPS = ('basecolor', 'normal', 'roughness', 'ao')
+MATERIAL_INDEX = number(-1, -1, 65535, 'Zero-based material index. -1 edits all.')
+
+
 def kind(task, title, **props):
+    inputs = [{'field': 'mesh', 'media': ['mesh'], 'min': 1, 'max': 1}]
+    if task == 'texture':
+        inputs.extend({'field': name, 'media': ['image'], 'min': int(name == 'basecolor'), 'max': 1}
+                      for name in MAPS)
     return {'id': 'meshwork.' + task, 'title': 'Mesh tools · ' + title, 'form': 'meshwork',
-            'inputs': [{'field': 'mesh', 'media': ['mesh'], 'min': 1, 'max': 1}],
+            'inputs': inputs,
             'output': 'mesh', 'max_runtime_s': 1800,
             'params': {'type': 'object', 'additionalProperties': False, 'properties': props}}
 
@@ -49,8 +57,9 @@ class Worker:
              kind('reduce', 'reduce triangles', **REDUCTION,
                   target_faces=number(0, 0, 10000000, 'Approximate triangle budget. Zero uses ratio.')),
              kind('lod', 'generate LODs', **REDUCTION, levels=number(3, 1, 5, 'Number of reduced copies.')),
+             kind('texture', 'apply Tatami maps', material_index=MATERIAL_INDEX),
              kind('material', 'adjust materials',
-                  material_index=number(-1, -1, 65535, 'Zero-based material index. -1 edits all.'),
+                  material_index=MATERIAL_INDEX,
                   metallic=number(-1., -1, 1, 'Metallic factor (0 to 1). Negative values keep the original.'),
                   roughness=number(-1., -1, 1, 'Roughness factor (0 to 1). Negative values keep the original.'),
                   sides=labworker.choice({'keep': 'Keep', 'single': 'Single-sided', 'double': 'Double-sided'}, 'keep'))]
@@ -63,8 +72,13 @@ class Worker:
         return dict.fromkeys(self.specs, reason)
 
     def validate(self, job):
-        if set(job.inputs) != {'mesh'} or len(job.inputs['mesh']) != 1:
-            raise ValueError('Expected one mesh')
+        fields = next(k['inputs'] for k in self.kinds if k['id'] == job.kind)
+        if set(job.inputs) - {f['field'] for f in fields}:
+            raise ValueError('Unexpected input field')
+        for field in fields:
+            name = field['field']
+            if not field['min'] <= len(job.inputs.get(name, [])) <= field['max']:
+                raise ValueError(f'Invalid input count for {name}')
         with job.inputs['mesh'][0]['path'].open('rb') as src:
             if src.read(8) != b'glTF\x02\0\0\0':
                 raise ValueError('Expected a GLB 2.0 mesh')
@@ -87,6 +101,8 @@ class Worker:
 
     def run(self, job, progress):
         params = {k: job.params.get(k, v['default']) for k, v in self.specs[job.kind].items()}
+        if job.kind == 'meshwork.texture':
+            params['maps'] = {k: str(job.inputs[k][0]['path']) for k in MAPS if job.inputs.get(k)}
         levels = params.get('levels', 1)
         names, outputs = [], []
         with tempfile.TemporaryDirectory(dir=job.out_dir.parent) as tmp:

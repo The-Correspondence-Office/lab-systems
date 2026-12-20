@@ -62,3 +62,38 @@ can appear open. UV checks use TEXCOORD_0 only. Tiling can be intentional.
 
 Use GLB 2.0 triangle lists with embedded images and buffers. External files,
 Draco, meshopt compression and unknown declared extensions are not supported.
+
+## Apply Tatami maps
+
+`meshwork.texture` requires one GLB and one `basecolor` image. Add up to
+one image each for `normal`, `roughness` and `ao`. Use PNG, JPEG or WebP.
+The worker embeds the supplied maps as PNGs in `out/mesh.glb`. Do not send
+height maps.
+
+```json
+{
+  "id": 2, "kind": "meshwork.texture",
+  "inputs": {
+    "mesh": [{"file": "in/model.glb"}],
+    "basecolor": [{"file": "in/basecolor.png"}],
+    "normal": [{"file": "in/normal.png"}],
+    "roughness": [{"file": "in/roughness.png"}],
+    "ao": [{"file": "in/ao.png"}]
+  },
+  "params": {"material_index": 0}
+}
+```
+
+`material_index` selects one material by its zero-based GLB index. The
+default `-1` selects all materials and creates a nonmetallic material for
+primitives without one. Each selected primitive must have `TEXCOORD_0`.
+The worker does not generate UVs. New maps use those UVs without a texture
+transform. Existing optional maps stay in place if you omit their inputs.
+
+- Base color is sRGB with a white factor. The material keeps its alpha mode.
+- Use a tangent-space glTF (+Y) normal map. Normal scale resets to 1.
+- Use grayscale or the red channel for scalar maps. Roughness replaces the
+  metallic-roughness texture: green holds roughness, blue is zero. The
+  roughness factor is 1 and the metallic factor is 0.
+- Occlusion uses red in a separate texture with strength 1. It need not
+  have the same dimensions as roughness.

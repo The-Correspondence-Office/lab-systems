@@ -2,6 +2,7 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {Logger, NodeIO} from '@gltf-transform/core';
 import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
 import {simplifyPrimitive, weldPrimitive} from '@gltf-transform/functions';
+import sharp from 'sharp';
 import {MeshoptSimplifier} from 'meshoptimizer';
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -66,18 +67,72 @@ function inspect(root, bytes) {
     return stats;
 }
 
-function editMaterials(doc, p) {
-    const root = doc.getRoot();
-    if (p.material_index >= root.listMaterials().length) throw Error('Material index out of range');
-    if (p.roughness < 0 && p.metallic < 0 && p.sides === 'keep') return false;
-    if (p.material_index === -1) {
-        let fallback;
-        for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
-            if (!prim.getMaterial()) prim.setMaterial(fallback ??= doc.createMaterial());
+function selectMaterials(doc, index, texture = false) {
+    const root = doc.getRoot(), materials = root.listMaterials();
+    if (index >= materials.length) throw Error('Material index out of range');
+    const selected = index === -1 ? materials : [materials[index]];
+    let fallback;
+    for (const mesh of root.listMeshes()) for (const prim of mesh.listPrimitives()) {
+        if (index !== -1 && prim.getMaterial() !== materials[index]) continue;
+        if (texture && !prim.getAttribute('TEXCOORD_0')) throw Error('Selected primitive needs TEXCOORD_0');
+        if (!prim.getMaterial()) {
+            if (!fallback) {
+                fallback = doc.createMaterial();
+                if (texture) fallback.setMetallicFactor(0);
+                selected.push(fallback);
+            }
+            prim.setMaterial(fallback);
         }
     }
-    root.listMaterials().forEach((mat, i) => {
-        if (p.material_index !== -1 && p.material_index !== i) return;
+    return selected;
+}
+
+async function loadMap(doc, name, path) {
+    const image = sharp(await readFile(path), {ignoreIcc: name !== 'basecolor'});
+    const {format, width, height} = await image.metadata();
+    if (!['png', 'jpeg', 'webp'].includes(format)) throw Error(`Unsupported ${name} image`);
+    let png;
+    if (name === 'roughness') {
+        // glTF reads roughness from G and metallic from B. AO has its own R texture.
+        const pixels = await image.removeAlpha().raw().toBuffer();
+        for (let i = 0; i < pixels.length; i += 3) {
+            pixels[i+1] = pixels[i];
+            pixels[i] = 255;
+            pixels[i+2] = 0;
+        }
+        png = await sharp(pixels, {raw: {width, height, channels: 3}}).png().toBuffer();
+    } else {
+        png = await image.png().toBuffer();
+    }
+    return doc.createTexture(name).setImage(png).setMimeType('image/png');
+}
+
+async function applyMaps(doc, p) {
+    const materials = selectMaterials(doc, p.material_index, true);
+    const maps = {}, replaced = new Set();
+    for (const [name, path] of Object.entries(p.maps)) maps[name] = await loadMap(doc, name, path);
+    for (const mat of materials) {
+        for (const [slot, map] of [['BaseColor', maps.basecolor], ['Normal', maps.normal],
+                ['MetallicRoughness', maps.roughness], ['Occlusion', maps.ao]]) {
+            if (!map) continue;
+            replaced.add(mat[`get${slot}Texture`]());
+            mat[`set${slot}Texture`](map);
+            mat[`get${slot}TextureInfo`]().setTexCoord(0).setExtension('KHR_texture_transform', null);
+        }
+        mat.setBaseColorFactor([1, 1, 1, 1]);
+        if (maps.normal) mat.setNormalScale(1);
+        if (maps.ao) mat.setOcclusionStrength(1);
+        if (maps.roughness) mat.setRoughnessFactor(1).setMetallicFactor(0);
+    }
+    for (const old of replaced) {
+        if (old && old.listParents().every(parent => parent === doc.getRoot())) old.dispose();
+    }
+}
+
+function editMaterials(doc, p) {
+    const materials = selectMaterials(doc, p.material_index);
+    if (p.roughness < 0 && p.metallic < 0 && p.sides === 'keep') return false;
+    materials.forEach(mat => {
         if (p.roughness >= 0) mat.setRoughnessFactor(p.roughness);
         if (p.metallic >= 0) mat.setMetallicFactor(p.metallic);
         if (p.sides !== 'keep') mat.setDoubleSided(p.sides === 'double');
@@ -114,7 +169,10 @@ async function run(input, output, kind, p) {
     const doc = await io.readJSON(model), root = doc.getRoot();
     const source = inspect(root, bytes.length);
     let result = bytes;
-    if (kind === 'meshwork.material') {
+    if (kind === 'meshwork.texture') {
+        await applyMaps(doc, p);
+        result = await io.writeBinary(doc);
+    } else if (kind === 'meshwork.material') {
         if (editMaterials(doc, p)) result = await io.writeBinary(doc);
     } else if (kind === 'meshwork.reduce' || kind === 'meshwork.lod') {
         const ratio = p.target_faces ? p.target_faces / source.triangles : p.ratio ** p.level;
