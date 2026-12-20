@@ -9,7 +9,7 @@ from pathlib import Path
 
 import labcomfy
 import labworker
-from labcomfy import managed, tileable
+from labcomfy import repeat, managed, tileable
 
 TEXT_ENCODER = "qwen3vl_4b_fp8_scaled.safetensors"  # Comfy-Org/Krea-2, text_encoders/
 VAE = "qwen_image_vae.safetensors"
@@ -166,6 +166,7 @@ def build(p: dict, job_id: int, managed_root: Path = MANAGED_ROOT) -> tuple[dict
         "8": {"class_type": "VAEDecode", "inputs": {"samples": ["10" if sda else "7", 0], "vae": ["3", 0]}},
         "9": {"class_type": "SaveImage", "inputs": {"images": ["8", 0], "filename_prefix": f"lab/{job_id}/krea"}},
     })
+    repeat.apply(workflow, p, stride=8)
     return workflow, {"effective_prompt": prompt, "model_file": MODELS[p["model"]]["file"], "text_encoder": TEXT_ENCODER,
                       **({"trained_loras": managed_selections(p)} if trained_requested else {})}
 
@@ -189,6 +190,7 @@ PARAMS = {
     "properties": {
         "prompt": {"type": "string", "minLength": 1, "maxLength": 8000},
         "model": labworker.choice({k: v["label"] for k, v in MODELS.items()}, "dark-beast-3"),
+        **repeat.PROPERTIES,
         "width": {"type": "integer", "minimum": 256, "maximum": 2048, "multipleOf": 16, "default": 1024},
         "height": {"type": "integer", "minimum": 256, "maximum": 2048, "multipleOf": 16, "default": 1024},
         "steps": {"type": "integer", "minimum": 1, "maximum": 100, "default": 8, "examples": [8, 12, 20, 52],

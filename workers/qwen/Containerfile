@@ -2,5 +2,9 @@
 FROM localhost/lab-worker-comfy:latest
 COPY qwen/qwen_workflow.py qwen/qwen_worker.py qwen/classic_upscale.py /worker/
 COPY comfy/labcomfy/tileable.py /worker/labcomfy/
+COPY comfy/labcomfy/repeat.py /worker/labcomfy/
+# The host mounts custom_nodes read-only. Load the tile node from a second directory.
+COPY comfy/tile_nodes.py /opt/lab_nodes/lab_tile.py
+RUN printf 'lab:\n  custom_nodes: /opt/lab_nodes\n' > /opt/ComfyUI/extra_model_paths.yaml
 ENTRYPOINT ["python", "/worker/qwen_worker.py"]
 CMD ["serve"]

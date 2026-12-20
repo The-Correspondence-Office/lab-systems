@@ -8,7 +8,7 @@ run() { echo "== $1"; (cd "$root/$2" && shift 2 && "$@") || status=1; }
 run "backend" backend go test ./...
 run "worker sdk" workers/sdk python3 -m unittest test_labworker
 run "mock worker" workers/mock env PYTHONPATH=../sdk python3 -m unittest test_mock_worker
-run "comfy helper" workers/comfy env PYTHONPATH=.:../sdk python3 -m unittest test_labcomfy test_progress test_managed
+run "comfy helper" workers/comfy env PYTHONPATH=.:../sdk python3 -m unittest test_labcomfy test_progress test_managed test_tile_generation
 run "qwen worker" workers/qwen env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_qwen_workflow test_qwen_worker test_tileable
 run "Tatami worker" workers/tatami env PYTHONPATH=.:../sdk:../comfy python3 -m unittest test_tatami_worker
 run "texture worker" workers/texture env PYTHONPATH=.:../sdk python3 -m unittest test_texture

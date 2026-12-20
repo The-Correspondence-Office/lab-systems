@@ -35,7 +35,8 @@ class ZImageWorkerTests(unittest.TestCase):
         self.assertEqual(["prompt"], schema["required"])
         self.assertFalse(schema["additionalProperties"])
         defaults = {key: spec["default"] for key, spec in schema["properties"].items() if "default" in spec}
-        self.assertEqual({"width": 1024, "height": 1024, "steps": 8, "seed": -1, "trained_loras": []}, defaults)
+        self.assertEqual({"width": 1024, "height": 1024, "steps": 8, "seed": -1, "trained_loras": [],
+                          "tileable": False, "tile_axes": "xy", "seam_percent": 12.5, "repair_strength": 1}, defaults)
 
     def test_native_template_graph_and_shared_runner(self):
         job = self.job(width=768, height=1280, steps=9)

@@ -47,6 +47,13 @@ class WorkflowTests(unittest.TestCase):
         workflow, _ = kw.build(params(prompt="CRTvaporwave city", loras=[{"id": "crt", "strength": 0.8}]), 4)
         self.assertEqual("CRTvaporwave city", workflow["4"]["inputs"]["text"], "no second trigger")
 
+    def test_tile_repair_restarts_sda_with_fresh_noise(self):
+        graph, _ = kw.build(params(sda=1, tileable=True), 4)
+        passes = [n['inputs'] for n in graph.values() if n['class_type'] == 'KSamplerAdvanced']
+        self.assertEqual([p['model'] for p in passes[:2]], [p['model'] for p in passes[2:]])
+        self.assertNotEqual(passes[0]['noise_seed'], passes[2]['noise_seed'])
+        self.assertEqual(['enable', 'disable'], [p['add_noise'] for p in passes[2:]])
+
     def test_sda_gates_the_first_two_steps(self):
         workflow, meta = kw.build(params(sda=1.5, steps=8, sampler="er_sde", loras=[{"id": "crt", "strength": 0.8}]), 4)
         self.assertEqual({"model": ["20", 0], "lora_name": "krea2/" + kw.SDA_FILE, "strength_model": 1.5}, workflow["30"]["inputs"])

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import labcomfy
 import labworker
-from labcomfy import managed, tileable
+from labcomfy import repeat, managed, tileable
 
 MODEL = "z_image_turbo_bf16.safetensors"
 TEXT_ENCODER = "qwen_3_4b.safetensors"
@@ -15,6 +15,7 @@ FOLDERS = {MODEL: "diffusion_models", TEXT_ENCODER: "text_encoders", VAE: "vae"}
 SIZES = {MODEL: 12309866400, TEXT_ENCODER: 8044982048, VAE: 335304388}
 
 PROPERTIES = {
+    **repeat.PROPERTIES,
     "prompt": {"type": "string", "minLength": 1, "maxLength": 16000},
     **{key: {"type": "integer", "minimum": 512, "maximum": 2048, "multipleOf": 16, "default": 1024}
        for key in ("width", "height")},
@@ -69,6 +70,7 @@ def build(p: dict, job_id: int, managed_root: Path = managed.ROOT) -> tuple[dict
     }
     graph["11"]["inputs"]["model"] = managed.chain(graph, ["28", 0], trained, 20)
     sampler = graph["3"]["inputs"]
+    repeat.apply(graph, p, stride=8)
     return graph, {"effective_prompt": prompt, "model_file": MODEL, "text_encoder": TEXT_ENCODER, "vae": VAE,
                    "sampler": sampler["sampler_name"], "scheduler": sampler["scheduler"],
                    **({"trained_loras": [{"id": l["id"], "strength": l["strength"]} for l in trained]} if trained else {})}

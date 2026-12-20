@@ -1,5 +1,7 @@
 # Native ComfyUI nodes; no model downloads or custom nodes.
 FROM localhost/lab-worker-comfy:latest
 COPY flux3/flux3_worker.py /worker/
+COPY comfy/labcomfy/repeat.py /worker/labcomfy/
+COPY comfy/tile_nodes.py /opt/ComfyUI/custom_nodes/lab_tile.py
 ENTRYPOINT ["python", "/worker/flux3_worker.py"]
 CMD ["serve"]

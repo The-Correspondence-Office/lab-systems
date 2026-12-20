@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageOps
+from labcomfy import repeat
 
 from labcomfy.managed import add_trigger
 
@@ -337,4 +338,6 @@ def build(mode: str, p: dict, refs: list[Ref], annotation_source: Path | None, j
                            "reference_count": len(refs) - 1}
     if scheduler_parameters:
         meta["scheduler_parameters"] = scheduler_parameters
+    if mode == "t2i":
+        repeat.apply(workflow, p, stride=8, max_pixels=MAX_PIXELS)
     return workflow, meta

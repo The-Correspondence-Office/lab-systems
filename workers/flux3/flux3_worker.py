@@ -4,7 +4,7 @@ from secrets import randbits
 
 import labcomfy
 import labworker
-from labcomfy import managed
+from labcomfy import repeat, managed
 
 MODEL = "flux3-image-klein-int8-convrot.safetensors"
 TEXT_ENCODER = "qwen3vl_4b_int8_convrot.safetensors"
@@ -20,7 +20,7 @@ COMMON = {
     "trained_loras": {**managed.schema(), "description": "LoRAs trained on FLUX.3 Klein base in Training. Their triggers are added to the prompt."},
 }
 DIMENSION = {"type": "integer", "minimum": 256, "maximum": 2048, "multipleOf": 16, "default": 1024}
-PROPERTIES = {T2I: {**COMMON, "width": DIMENSION, "height": DIMENSION}, EDIT: COMMON}
+PROPERTIES = {T2I: {**COMMON, **repeat.PROPERTIES, "width": DIMENSION, "height": DIMENSION}, EDIT: COMMON}
 BASE_NODES = {"UNETLoader", "CLIPLoader", "VAELoader", "CLIPTextEncode", "KSampler", "VAEDecode", "SaveImage"}
 REQUIRED_NODES = {T2I: BASE_NODES | {"EmptyFlux2LatentImage"},
                   EDIT: BASE_NODES | {"LoadImage", "ReferenceMultiLatent", "ConditioningZeroOut"}}
@@ -97,6 +97,8 @@ def workflow(mode, p, images, job_id, trained=()):
                   seed=seed, steps=p["steps"], cfg=1, sampler_name="euler", scheduler="simple", denoise=1)
     decoded = add("VAEDecode", samples=samples, vae=vae)
     add("SaveImage", images=decoded, filename_prefix=f"lab/{job_id}/image")
+    if mode == T2I:
+        repeat.apply(graph, p, stride=16)
     return graph, meta
 
 

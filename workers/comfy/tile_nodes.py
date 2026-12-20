@@ -6,17 +6,15 @@ class TileLatent:
     @classmethod
     def INPUT_TYPES(cls):
         return {'required': {'samples': ('LATENT',), 'stage': (['repair', 'decode'],),
+                             'pad': ('INT', {'default': 4, 'min': 1, 'max': 4}),
                              'axes': (['xy', 'x', 'y'],), 'percent': ('FLOAT', {'default': 12.5})}}
 
     RETURN_TYPES = ('LATENT',)
     FUNCTION = 'prepare'
     CATEGORY = 'Lab'
 
-    def prepare(self, samples, stage, axes, percent):
+    def prepare(self, samples, stage, axes, percent, pad):
         x = samples['samples']
-        # MOSS uses 16 pixels per latent cell. Four extra cells give each
-        # border 64 pixels of context from the opposite side.
-        pad = 4
         dims = tuple(-1 if axis == 'x' else -2 for axis in axes)
         if stage == 'repair':
             shifts = [x.size(d) // 2 for d in dims]

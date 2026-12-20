@@ -5,7 +5,7 @@ from pathlib import Path
 
 import labcomfy
 import labworker
-from labcomfy import managed
+from labcomfy import repeat, managed
 import classic_upscale as cu
 import qwen_workflow as qw
 from labcomfy import tileable
@@ -83,7 +83,7 @@ def kind(id, title, params, inputs, enhance="qwen"):
 class QwenWorker:
     name = "qwen"
     kinds = [
-        kind("qwen.t2i", "Qwen · text to image", schema(**SIZE, **TRAINED), []),
+        kind("qwen.t2i", "Qwen · text to image", schema(**SIZE, **TRAINED, **repeat.PROPERTIES), []),
         kind("qwen.edit", "Qwen · edit", schema(**REFERENCE_RESOLUTION, **TRAINED),
              [{"field": "images", "media": ["image"], "min": 1, "max": 10,
                "roles": ["edit_target", "annotated_target", "mask", "reference"],

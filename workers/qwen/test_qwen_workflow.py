@@ -70,6 +70,18 @@ class T2ITests(unittest.TestCase):
         workflow, _ = qw.build("t2i", params(scheduler="qwen-reference", steps=1), [], None, 7)
         self.assertFalse(workflow["34"]["inputs"]["stretch"], "one step keeps [1.0, 0.0]")
 
+    def test_tile_padding_fits_default_size(self):
+        graph, _ = qw.build('t2i', params(tileable=True), [], None, 1)
+        crop = next(n['inputs'] for n in graph.values() if n['class_type'] == 'ImageCrop')
+        self.assertLessEqual((2048 + 2*crop['x']) * (2048 + 2*crop['y']), qw.MAX_PIXELS)
+
+    def test_tile_reference_schedule_preserves_the_guider(self):
+        graph, _ = qw.build('t2i', params(tileable=True, scheduler='qwen-reference', repair_strength=.5), [], None, 1)
+        first, repair = [n['inputs'] for n in graph.values() if n['class_type'] == 'SamplerCustomAdvanced']
+        self.assertEqual(first['guider'], repair['guider'])
+        self.assertNotEqual(first['noise'], repair['noise'])
+        self.assertNotEqual(first['sigmas'], repair['sigmas'])
+
     def test_turbo_graph_and_rules(self):
         for profile, adapter in (("viggle-turbo", qw.VIGGLE_LORA), ("viggle-turbo-v0.3", qw.VIGGLE_V03_LORA)):
             workflow, meta = qw.build("t2i", params(profile=profile, steps=6), [], None, 7)
