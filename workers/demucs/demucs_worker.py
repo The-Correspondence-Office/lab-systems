@@ -1,39 +1,11 @@
 """Offline HTDemucs stem separation."""
 from pathlib import Path
-import subprocess
-from tempfile import TemporaryDirectory
 
 import labworker
+from labworker.stems import RATE, StemWorker, segment_progress, stem_kind
 
 WEIGHTS = '955717e8-8726e21a.th'
 STEMS = ('vocals', 'drums', 'bass', 'other')
-RATE = 44100
-MAX_SECONDS = 1200
-
-
-def check_cancel(job):
-    if job.cancelled.is_set():
-        raise labworker.Cancelled()
-
-
-def decode(job):
-    import soundfile as sf
-    import torch
-
-    with TemporaryDirectory(dir=job.out_dir) as temp:
-        path = Path(temp) / 'source.wav'
-        try:
-            subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', job.inputs['source'][0]['path'],
-                            '-map', '0:a:0', '-t', str(MAX_SECONDS + 1), '-ac', '2', '-ar', str(RATE),
-                            '-c:a', 'pcm_f32le', path], check=True, timeout=120)
-            if sf.info(path).frames > MAX_SECONDS * RATE:
-                raise labworker.JobError('Choose a track of 20 minutes or less.')
-            audio, _ = sf.read(path, dtype='float32')
-        except (subprocess.SubprocessError, sf.LibsndfileError):
-            raise labworker.JobError('Cannot decode the first audio track.') from None
-    if len(audio) < 2:
-        raise labworker.JobError('The audio track is empty.')
-    return torch.from_numpy(audio.T)
 
 
 def load_model(path):
@@ -61,75 +33,21 @@ def separate(model, mix, job, progress):
     mix.sub_(mean).div_(std)
     segment = int(model.segment * RATE)
     total = len(range(0, mix.shape[-1], int(segment * .75)))
-    step = 0
-
-    def on_segment(module, args):
-        nonlocal step
-        check_cancel(job)
-        progress(step, total, 'Separating stems')
-        step += 1
-
-    with torch.inference_mode(), model.register_forward_pre_hook(on_segment):
+    with torch.inference_mode(), segment_progress(model, job, progress, total):
         tracks = apply_model(model, mix[None], device='cuda', split=True, overlap=.25, shifts=0)[0]
         tracks.mul_(std).add_(mean)
     return dict(zip(model.sources, tracks))
 
 
-class Demucs:
+class Demucs(StemWorker):
     name = 'demucs'
-    kind = 'demucs.separate'
-    kinds = [{
-        'id': kind, 'title': 'Demucs · separate stems', 'form': 'demucs', 'output': 'audio',
-        'inputs': [{'field': 'source', 'media': ['audio', 'video'], 'min': 1, 'max': 1}],
-        'max_runtime_s': 1200,
-        'params': {'type': 'object', 'additionalProperties': False, 'properties': {
-            'stem': labworker.choice({**{s: s.title() for s in STEMS}, 'all': 'All stems'}, 'vocals',
-                                     'Return this stem and the remaining mix, or all four stems.'),
-        }},
-    }]
-
-    def __init__(self, models):
-        self.path = models / WEIGHTS
-        self.model = None
-
-    def available(self):
-        return {self.kind: None if self.path.is_file() else 'Missing: ' + WEIGHTS}
-
-    def validate(self, job):
-        if problem := self.available()[self.kind]:
-            raise ValueError(problem)
-        if len(job.inputs.get('source', [])) != 1:
-            raise ValueError('Choose one audio or video file.')
-        if job.params.get('stem', 'vocals') not in (*STEMS, 'all'):
-            raise ValueError('Unknown stem.')
-
-    def run(self, job, progress):
-        import soundfile as sf
-        import torch
-
-        check_cancel(job)
-        progress(0, 1, 'Decoding audio')
-        mix = decode(job)
-        check_cancel(job)
-        if self.model is None:
-            progress(0, 1, 'Loading HTDemucs')
-            self.model = load_model(self.path)
-        tracks = separate(self.model, mix, job, progress)
-        check_cancel(job)
-        stem = job.params.get('stem', 'vocals')
-        if stem != 'all':
-            selected = tracks.pop(stem)
-            tracks = {stem: selected, 'no_' + stem: sum(tracks.values())}
-        names = []
-        for name, track in tracks.items():
-            check_cancel(job)
-            progress(len(names), len(tracks), 'Writing WAV files')
-            if not torch.isfinite(track).all():
-                raise labworker.JobError('The model returned invalid audio.')
-            filename = name + '.wav'
-            sf.write(job.out_dir / filename, track.T.numpy(), RATE, subtype='FLOAT')
-            names.append(filename)
-        return names, {'stem': stem}
+    title = 'HTDemucs'
+    weights = WEIGHTS
+    stems = {s: s.title() for s in STEMS}
+    kinds = [stem_kind(name, 'Demucs', stems, 'Return this stem and the remaining mix, or all four stems.')]
+    kind = kinds[0]['id']
+    load_model = staticmethod(load_model)
+    separate = staticmethod(separate)
 
 
 if __name__ == '__main__':

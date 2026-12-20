@@ -28,7 +28,7 @@ Replace `123` with the source item ID. Choose `vocals` (default), `drums`, `bass
 
 ## Tests
 
-With FFmpeg, PyTorch, NumPy and SoundFile installed, run from the repository root:
+With FFmpeg, Demucs, PyTorch, NumPy and SoundFile installed, run from the repository root:
 
 ```sh
 (cd workers/demucs && PYTHONPATH=../sdk python -m unittest test_demucs_worker)

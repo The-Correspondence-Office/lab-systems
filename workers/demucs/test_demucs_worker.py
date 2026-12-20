@@ -56,7 +56,7 @@ class DemucsTest(unittest.TestCase):
         sf.write(self.source, np.sin(np.arange(8000)) / 8, 8000)
         self.job.params['stem'] = stem
         self.worker.model = Mock()
-        with patch.object(dw, 'separate', side_effect=lambda model, mix, job, progress: {
+        with patch.object(self.worker, 'separate', side_effect=lambda model, mix, job, progress: {
                 name: mix * gain for name, gain in zip(('vocals', 'bass', 'other', 'drums'), (.4, .3, .2, .1))}):
             names, _ = self.worker.run(self.job, Mock())
         return {name: sf.read(self.job.out_dir / name)[0] for name in names}
