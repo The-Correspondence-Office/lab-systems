@@ -1,0 +1,12 @@
+FROM localhost/lab-worker-comfy:latest
+# Only Tatami needs v0.49.0 for native model and VAE tiling.
+ARG COMFYUI_COMMIT=81ede5430d11d1b4020e8bf0d84fbf990896696e
+RUN rm -rf /opt/ComfyUI && git init /opt/ComfyUI \
+ && cd /opt/ComfyUI \
+ && git fetch --depth 1 https://github.com/Comfy-Org/ComfyUI.git "${COMFYUI_COMMIT}" \
+ && git checkout FETCH_HEAD && rm -rf .git \
+ && python -m pip install --no-cache-dir -c /opt/torch-constraints.txt -r requirements.txt \
+ && python -m pip check
+COPY tatami/tatami_worker.py /worker/
+ENTRYPOINT ["python", "/worker/tatami_worker.py"]
+CMD ["serve"]
