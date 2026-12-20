@@ -4,6 +4,7 @@ from secrets import randbits
 
 import labcomfy
 import labworker
+from labcomfy import repeat
 
 MODEL = "minimax_h3_image_pruned_int8_convrot.safetensors"
 TEXT_ENCODER = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"  # shared with the H3 video worker
@@ -29,7 +30,8 @@ COMMON = {
 DIMENSION = {"type": "integer", "minimum": 512, "maximum": 6272, "multipleOf": 32, "default": 2048}
 MEGAPIXELS = {"type": "number", "minimum": 1, "maximum": 16, "default": 4, "examples": [2, 4, 9, 16],
               "description": "Output area. The first image sets the aspect ratio."}
-PROPERTIES = {T2I: {**COMMON, "width": DIMENSION, "height": DIMENSION}, EDIT: {**COMMON, "megapixels": MEGAPIXELS}}
+TILING = {k: v for k, v in repeat.PROPERTIES.items() if k != "repair_strength"}  # fixed denoise
+PROPERTIES = {T2I: {**COMMON, **TILING, "width": DIMENSION, "height": DIMENSION}, EDIT: {**COMMON, "megapixels": MEGAPIXELS}}
 BASE_NODES = {"UNETLoader", "CLIPLoader", "VAELoader", "MiniMaxH3ImageConditioning", "ConditioningZeroOut",
               "KSampler", "VAEDecode", "SaveImage"}
 REQUIRED_NODES = {T2I: BASE_NODES, EDIT: BASE_NODES | {"LoadImage", "ResizeImageMaskNode", "GetImageSize"}}
@@ -56,7 +58,13 @@ def check(job):
         raise ValueError("prompt must contain text and be at most 12000 characters")
     params["prompt"] = prompt.strip()
     for name, spec in props.items():
+        if spec["type"] == "boolean":
+            if type(params[name]) is not bool:
+                raise ValueError(f"{name} must be a boolean")
+            continue
         if spec["type"] == "string":
+            if "oneOf" in spec and params[name] not in [option["const"] for option in spec["oneOf"]]:
+                raise ValueError(f"Invalid {name}")
             continue
         n, low, high, step = params[name], spec["minimum"], spec["maximum"], spec.get("multipleOf")
         types = (int,) if spec["type"] == "integer" else (int, float)
@@ -64,6 +72,8 @@ def check(job):
             raise ValueError(f"{name} must be a number from {low} to {high}" + (f" in multiples of {step}" if step else ""))
     if job.kind == T2I and params["width"] * params["height"] > MAX_AREA:
         raise ValueError("width × height must be at most 20 megapixels")
+    if params.get('tileable'):
+        repeat.padding(params, stride=16, max_pixels=MAX_AREA, max_side=6272)
     if job.kind == T2I and job.inputs:
         raise ValueError("text to image does not take input images or other files")
     images = job.inputs.get("images", [])
@@ -108,6 +118,8 @@ def workflow(mode, p, images, job_id):
                   seed=seed, steps=STEPS, cfg=1, sampler_name="euler", scheduler="simple", denoise=1)
     decoded = add("VAEDecode", samples=samples, vae=vae)
     add("SaveImage", images=decoded, filename_prefix=f"lab/{job_id}/image")
+    if mode == T2I:
+        repeat.apply(graph, p, stride=16, max_pixels=MAX_AREA, max_side=6272)
     return graph, meta
 
 
@@ -141,6 +153,8 @@ class H3ImageWorker:
         check(job)
         if problem := self.available()[job.kind]:
             raise ValueError(problem)
+        if job.params.get('tileable') and not {'LabTileLatent', 'ImageCrop'} <= self.comfy.object_info().keys():
+            raise ValueError('Missing tiling nodes. Rebuild the H3 Image worker.')
 
     def run(self, job, progress):
         try:

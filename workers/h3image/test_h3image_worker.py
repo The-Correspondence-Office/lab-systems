@@ -70,6 +70,17 @@ class H3ImageTests(unittest.TestCase):
         self.assertNotIn("steps", t2i["params"]["properties"])
         self.assertNotIn("width", edit["params"]["properties"])
 
+    def test_tileable_uses_fixed_sampling_and_crops_wrapped_context(self):
+        graph, _ = self.workflow(self.job('t2i', tileable=True, tile_axes='x'))
+        samplers = [n['inputs'] for n in graph.values() if n['class_type'] == 'KSampler']
+        self.assertEqual([(6, 1), (6, 1)], [(s['steps'], s['denoise']) for s in samplers])
+        crop = next(n['inputs'] for n in graph.values() if n['class_type'] == 'ImageCrop')
+        self.assertEqual((64, 0), (crop['x'], crop['y']))
+
+    def test_tile_needs_room_for_wrap(self):
+        with self.assertRaisesRegex(ValueError, 'smaller texture'):
+            self.worker.validate(self.job('t2i', tileable=True, width=6272, height=2688))
+
     def test_t2i_graph_follows_the_template_without_the_expander(self):
         graph, meta = self.workflow(self.job("t2i", width=4736, height=3552))
         self.assertEqual(T2I_NODES, {n["class_type"] for n in graph.values()})

@@ -10,21 +10,27 @@ PROPERTIES = {
 }
 
 
-def apply(graph, p, stride, max_pixels=None):
-    if not p.get('tileable'):
-        return
+def padding(p, stride, max_pixels, max_side):
     axes = p.get('tile_axes', 'xy')
-    strength = p.get('repair_strength', 1)
     pad = 4
     if max_pixels:
         while pad:
             w = p['width'] + (2 * pad * stride if 'x' in axes else 0)
             h = p['height'] + (2 * pad * stride if 'y' in axes else 0)
-            if w * h <= max_pixels and max(w, h) <= 4096:
+            if w * h <= max_pixels and max(w, h) <= max_side:
                 break
             pad -= 1
         if not pad:
             raise ValueError('Choose a smaller texture to leave space for wrapped borders.')
+    return pad
+
+
+def apply(graph, p, stride, max_pixels=None, max_side=4096):
+    if not p.get('tileable'):
+        return
+    axes = p.get('tile_axes', 'xy')
+    strength = p.get('repair_strength', 1)
+    pad = padding(p, stride, max_pixels, max_side)
     tile = dict(axes=axes, pad=pad, percent=p.get('seam_percent', 12.5))
     decode = next(k for k, n in graph.items() if n['class_type'] == 'VAEDecode')
     save = next(n['inputs'] for n in graph.values() if n['class_type'] == 'SaveImage')

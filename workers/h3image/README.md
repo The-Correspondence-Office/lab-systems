@@ -1,12 +1,14 @@
 # MiniMax-H3-Image (pruned INT8)
 
-This worker runs native ComfyUI nodes. It needs no custom nodes or hosted API.
+This worker runs native ComfyUI nodes. The worker image includes the Lab tiling node. No hosted API is needed.
 
 - `h3image.t2i`: prompt to one image. Width and height are multiples of 32 from 512 to 6272, at most 20 MP together. The default is 2048 × 2048 (4 MP); the form offers each aspect at 4 MP and at 16 MP. The model card gives 4 MP to 20 MP as the working range and 16 MP as the best area.
 - `h3image.edit`: prompt plus 1–8 ordered images in `images`. In the prompt, use `<Picture 1>` for the first image, `<Picture 2>` for the second, and so on. The first picture is the one to edit and sets the aspect ratio; `megapixels` (1–16, default 4) sets the output area. The model takes up to 16 references; eight is a worker limit.
 - Both use Euler / simple, 6 steps, CFG 1, denoise 1. The checkpoint is distilled to exactly this, so there is no steps parameter and no negative prompt.
 
 The graphs follow the upstream [text-to-image](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_t2i.json) and [edit](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_edit.json) templates from the [ComfyUI guide](https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image), without the prompt expander node: the prompt reaches the model as typed. The model expects a detailed English description of the whole image, so short prompts give weaker results. For that, the form has the Enhance button: labd sends the prompt to the configured LLM with the official MiniMax-H3-Image-PE instructions (`backend/internal/enhancer/rules/README.md`) and the user reviews the result. The canvas stays as set; the expander does not pick the aspect ratio.
+
+For `h3image.t2i`, set `tileable: true` to repair seams in a second pass with the same prompt. Use `tile_axes` (`xy`, `x` or `y`) and `seam_percent` (default 12.5). H3 uses fixed denoise 1 for both passes. Leave space for wrapped borders below the size limits. Start at 2048 × 2048.
 
 ## Models
 
